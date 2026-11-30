@@ -1022,6 +1022,32 @@ dialog.lightbox { background: rgba(14, 21, 38, 0.9); -webkit-backdrop-filter: bl
 #bg-3d { position: fixed; inset: 0; z-index: -2; display: block; width: 100%; height: 100%; pointer-events: none; }
 #app-shell { position: relative; z-index: 1; }
 #app-shell::after { z-index: -1; pointer-events: none; }
+
+/* HERO-GLASS-START */
+/* Kartu kaca perkenalan diri: token glass identik dengan .card */
+#heroText .hero-head,
+#heroText .story {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(18px, 3.2vw, 28px);
+  border: 1px solid var(--glass-border);
+  border-radius: 28px 28px 28px 10px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  box-shadow: var(--glass-elev);
+}
+#heroText .story { margin-top: 14px; max-width: none; }
+#heroText .story:empty { display: none; }
+#heroText .story-row { max-width: 62ch; }
+#heroText .affil { padding: 0; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* teks sudah di atas kaca: matikan bayangan gelap lama agar tajam (dark & light) */
+#heroText .hero-head,
+#heroText .affil,
+#heroText .story,
+#heroText .tagline,
+#heroText .eyebrow { text-shadow: none; }
+/* HERO-GLASS-END */
 </style>
 <link rel="stylesheet" href="style.css">
 </head>

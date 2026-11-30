@@ -1,4 +1,15 @@
-/* Three.js multi-layer parallax scene. Requires three.js and assets/layer*.jpg. */
+/* ======================================================================
+ *  scene3d.js — Diorama 3D prosedural ala KAGE (Three.js, tanpa gambar)
+ *  Butuh: three.js global (THREE), kanvas #bg-3d, preloader #sceneLoader.
+ *  API:   window.Scene3D = { pause, resume, dispose, ready, config }
+ *
+ *  Isi adegan (jauh -> dekat):
+ *    langit senja + awan + matahari rendah, 3 punggung gunung berkabut,
+ *    danau dengan riak & kilau matahari + pantulan planar (gerbang/lentera),
+ *    jalan batu menuju 4 gerbang Torii, lentera batu berpendar,
+ *    pulau depan berisi pohon cemara + ribuan helai rumput bergoyang,
+ *    kunang-kunang & kelopak sakura melayang.
+ * ====================================================================== */
 (function () {
   'use strict';
 
@@ -7,1111 +18,1184 @@
   /* ------------------------------------------------------------------ */
   const CONFIG = {
     canvasId: 'bg-3d',
-    maxPixelRatio: 1.5,        // batas devicePixelRatio (optimasi HP)
-    applyCanvasStyles: true,    // pasang style fixed + fullscreen + z-index -1 otomatis
-    opaqueBackground: true,     // false = latar transparan (dasar laut prosedural disembunyikan)
-    fadeInMs: 900,              // durasi fade-in canvas setelah aset siap
-    introSeconds: 2.6,          // dolly-in pembuka (0 = nonaktif)
-    introDolly: 3.0,            // kamera mulai sejauh ini di belakang posisi awal
+    loaderId: 'sceneLoader',
+    maxPixelRatio: 1.5,          // batas devicePixelRatio (optimasi HP)
+    minPixelRatio: 1,            // batas bawah saat kualitas adaptif turun
+    applyCanvasStyles: true,     // pasang style fixed + fullscreen + z-index -1
+    fadeInMs: 700,               // fade-in kanvas setelah frame pertama
+    introSeconds: 2.4,           // dolly-in pembuka (0 = nonaktif)
+    introDolly: 7.0,             // kamera mulai sejauh ini di belakang posisi awal
 
-    imageAspect: 2576 / 1438,   // rasio default gambar (dibaca ulang dari gambar yang dimuat)
-    textureMaxWidth: { desktop: 1600, mobile: 1600 },
-
-    /* ---- Kamera & koreografi scroll ---- */
     camera: {
-      fov: 45,
-      near: 0.1,
-      far: 160,
-      zStart: 10,               // posisi z kamera saat scroll = 0
-      zEnd: -12,                // posisi z kamera saat scroll = 100% (menembus rumput & ombak)
-      height: 0.9,              // tinggi mata di atas garis laut (memisahkan horizon antar-layer)
-      yRise: 0.6,               // kamera naik sedikit sepanjang scroll (paralaks vertikal)
-      horizonStart: 0.60,       // posisi garis horizon di layar (0 = atas, 1 = bawah) saat scroll = 0
-      horizonEnd: 0.64,         // ... saat scroll = 100% (kamera "menengadah" sedikit)
-      xEndFocus: 1.0,           // 1 = gerbang Torii tepat di tengah layar di akhir scroll
-      xCurve: 2.4,              // >1 = pergeseran horizontal baru terasa di paruh akhir
-      scrollSmoothing: 3.2,     // makin besar = kamera makin cepat menyusul scroll (lerp)
-      fadeNear: { start: 8.0, end: 2.6 },  // layer memudar saat kamera mendekatinya (jarak, unit z)
-      fovKick: 0.12,            // FOV melebar sedikit saat scroll cepat (0 = nonaktif)
-      fovKickMax: 2.5
+      fovLandscape: 50,          // FOV vertikal (layar lebar)
+      fovPortraitExtra: 28,      // tambahan FOV saat layar portrait
+      near: 0.3,
+      far: 520,
+      zStart: 12,                // z kamera saat scroll = 0
+      zEnd: -31,                 // z kamera saat scroll = 100% (melewati gerbang pertama)
+      height: 2.05,              // tinggi mata
+      yRise: 0.55,               // kamera naik sedikit sepanjang scroll
+      pitch: 0.05,               // menengadah sedikit (radian)
+      swayX: 0.22,               // ayunan kiri-kanan halus sepanjang jalur
+      scrollSmoothTime: 0.55,    // detik; makin besar = makin "meluncur"
+      fovKick: 0.10,             // FOV melebar saat scroll cepat (0 = nonaktif)
+      fovKickMax: 3.0
     },
 
-    /* ---- Mouse / sentuhan ---- */
     pointer: {
-      shift: 0.7,               // geser kamera (unit dunia) -> sumber parallax kedalaman
-      yaw: 0.02,                // rotasi kecil mengikuti kursor (radian)
-      pitch: 0.012,
-      breath: 0.25,             // ayunan idle kamera
-      smoothing: 3.0
+      shift: 0.95,               // geser kamera (unit dunia)
+      yaw: 0.055,                // rotasi kiri-kanan (radian)
+      pitch: 0.035,              // rotasi atas-bawah (radian)
+      roll: 0.012,               // miring halus
+      breath: 0.07,              // ayunan idle
+      smoothTime: 0.42,          // detik; damping tahap 1
+      rotLag: 3.2,               // makin kecil = rotasi makin lambat menyusul
+      tiltRange: 24              // derajat kemiringan HP untuk gerak penuh
     },
 
-    /* ---- Definisi layer (jauh -> dekat) ----
-     *  z        : kedalaman bidang
-     *  horizon  : posisi garis horizon di dalam gambar (0 = atas, 1 = bawah)
-     *  anchor   : 'horizon' (horizon gambar disejajarkan dengan horizon dunia)
-     *             'bottom'  (tepi bawah gambar menempel di dasar layar)
-     *  focus    : titik penting (0..1 horizontal) yang dibawa ke tengah pada layar sempit/portrait
-     *  minHeight: tinggi bidang minimum relatif tinggi pandang (menjaga cakupan di layar portrait)
-     *  key      : parameter alpha keying (null = gambar opak, tanpa keying)
-     *     lo/hi      ambang kecerahan: <= lo transparan penuh, >= hi opak penuh
-     *     despeckle  buang bintik noise JPG di sekitar tepi
-     *     close      radius penutupan retakan gelap yang tembus ke latar (px @2576)
-     *     fillHoles  lubang transparan tertutup <= nilai ini (px @2576) diisi opak
-     *     band       lebar pita tepi (px) yang mempertahankan alpha parsial
-     */
-    layers: [
-      { id: 'sky', url: 'assets/layer1-sky.jpg.jpg', z: -40, order: 0,
-        horizon: 0.9284, anchor: 'horizon', focus: 0.369, minHeight: 0.86,
-        key: null, fadeNear: false, sky: true },
-      { id: 'torii', url: 'assets/layer2-torii.jpg.jpg', z: -25, order: 2,
-        horizon: 0.6391, anchor: 'horizon', focus: 0.272, minHeight: 0.75, track: true,
-        key: { lo: 0.045, hi: 0.11, despeckle: true, close: 0, fillHoles: 0, band: 3 },
-        bottomFade: [0.745, 0.779] },
-      { id: 'ocean', url: 'assets/layer3-ocean.jpg.jpg', z: -12, order: 4,
-        horizon: 0.4715, anchor: 'horizon', focus: 0.5, minHeight: 1.0,
-        key: { lo: 0.045, hi: 0.11, despeckle: true, close: 0, fillHoles: 0, band: 3 },
-        wave: true },
-      { id: 'foreground', url: 'assets/layer4-foreground.jpg.jpg', z: -4, order: 6,
-        anchor: 'bottom', focus: 0.5,
-        key: { lo: 0.045, hi: 0.11, despeckle: true, close: 3, fillHoles: 4200, band: 3 },
-        grass: true }
-    ],
-
-    /* ---- Animasi ---- */
-    wave:  { amount: 1.0 },                      // kekuatan goyangan ombak (1 = default)
-    grass: { amount: 1.0 },                      // kekuatan ayunan rumput
-    sparkle: 1.0,                                // kedip kilau di permukaan laut
-    sun: { u: 0.369, v: 0.838, glow: 1.0 },      // posisi matahari pada gambar langit (u dari kiri, v dari atas)
-
-    /* ---- Partikel cahaya / buih emas (diselipkan di celah antar-layer) ---- */
-    particles: {
-      desktop: 190,
-      mobile: 100,
-      color: '#ffc766',
-      core: '#fff3cf',
-      opacity: 0.95,
-      // ruang di antara layer; partikel dekat dibuat lebih kecil, lambat, dan ayunannya sempit
-      slabs: [
-        { zMin: -39, zMax: -27, weight: 0.20, order: 1, size: 0.22, rise: 0.45, sway: 0.90 },   // sky   -> torii
-        { zMin: -23, zMax: -14, weight: 0.28, order: 3, size: 0.18, rise: 0.35, sway: 0.70 },   // torii -> ocean
-        { zMin: -10, zMax: -6,  weight: 0.22, order: 5, size: 0.12, rise: 0.22, sway: 0.40 },   // ocean -> foreground
-        { zMin: -2,  zMax: 8,   weight: 0.30, order: 7, size: 0.07, rise: 0.14, sway: 0.25 }    // di depan foreground
-      ]
+    quality: {
+      grassDesktop: 15000, grassMobile: 7500,
+      firefliesDesktop: 150, firefliesMobile: 80,
+      petalsDesktop: 110, petalsMobile: 60
     },
 
-    /* ---- Dasar laut prosedural (hanya terlihat lewat celah saat ombak memudar) ---- */
-    sea: { top: '#3f7590', bottom: '#17405a' }
+    wind: 1.0,                   // kekuatan goyangan rumput
+    fogDensity: 0.0062
   };
-
-  /* ------------------------------------------------------------------ */
-  /*  Shader                                                             */
-  /* ------------------------------------------------------------------ */
-  const VERT_LAYER = `
-    varying vec2 vUv;
-    void main() {
-      vUv = uv;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-    }
-  `;
-
-  const FRAG_LAYER = `
-    uniform sampler2D uMap;
-    uniform float uTime;
-    uniform float uOpacity;
-    uniform float uShaderKey;
-    uniform float uKeyLo;
-    uniform float uKeyHi;
-    uniform vec2  uBottomFade;   // [mulai, selesai] fade tepi bawah (pecahan dari atas gambar)
-    uniform vec2  uTexel;        // 1 / ukuran tekstur
-    uniform float uWave;
-    uniform float uGrass;
-    uniform float uSky;
-    uniform float uSparkle;
-    uniform vec2  uSun;          // (u, vDariAtas)
-    uniform float uSunGlow;
-    uniform float uImgAspect;
-    varying vec2 vUv;
-
-    float hash21(vec2 p) {
-      p = fract(p * vec2(123.34, 456.21));
-      p += dot(p, p + 45.32);
-      return fract(p.x * p.y);
-    }
-    float lumOf(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
-
-    void main() {
-      vec2 uv = vUv;
-      float vTop = 1.0 - uv.y;          // 0 = tepi atas gambar, 1 = tepi bawah
-      float t = uTime;
-
-      /* --- langit: awan bernapas pelan (menjauhi area matahari/horizon) --- */
-      if (uSky > 0.0) {
-        float cw = 1.0 - smoothstep(0.45, 0.86, vTop);
-        uv.x += sin(t * 0.07 + vTop * 5.0) * 0.0040 * cw * uSky;
-        uv.y += cos(t * 0.05 + uv.x * 4.0) * 0.0020 * cw * uSky;
-      }
-
-      /* --- ombak: distorsi UV, lemah di horizon, kuat di dekat penonton --- */
-      if (uWave > 0.0) {
-        float k  = 0.22 + 0.78 * smoothstep(0.46, 0.95, vTop);
-        float w1 = sin(uv.x * 28.0 + t * 1.10 + vTop * 9.0);
-        float w2 = sin(uv.x * 61.0 - t * 0.80 + vTop * 23.0);
-        float w3 = sin(uv.y * 34.0 + t * 0.90 + uv.x * 5.0);
-        float sw = sin(uv.x * 3.0 + t * 0.55);
-        uv.x += (w1 * 0.0030 + w2 * 0.0011) * uWave * k;
-        uv.y += (w3 * 0.0035 + w1 * 0.0012 + sw * 0.0030) * uWave * k;
-      }
-
-      /* --- rumput: ayunan angin; batu (gelap & tak jenuh) tidak ikut bergoyang --- */
-      if (uGrass > 0.0) {
-        vec3 c0 = texture2D(uMap, uv).rgb;
-        float mx = max(c0.r, max(c0.g, c0.b));
-        float mn = min(c0.r, min(c0.g, c0.b));
-        float rock = (1.0 - smoothstep(0.03, 0.08, mx - mn)) * (1.0 - smoothstep(0.20, 0.32, mx));
-        float living = 1.0 - rock;
-        float hk = pow(1.0 - smoothstep(0.25, 1.0, vTop), 1.5);   // ujung daun bergerak lebih jauh
-        float ph = uv.x * 7.0 + t * 1.25;
-        float gust = 0.55 + 0.45 * sin(t * 0.37 + uv.x * 2.0);
-        float sway = (sin(ph + vTop * 4.0) + 0.45 * sin(ph * 2.1 + t * 0.9 + vTop * 7.0)) * gust;
-        uv.x += sway * 0.0036 * uGrass * hk * living;
-        uv.y += cos(ph * 1.3 + t) * 0.0009 * uGrass * hk * living;
-      }
-
-      vec4 texel = texture2D(uMap, uv);
-
-      /* --- cadangan: keying luminance di shader (bila tekstur belum diproses di CPU) --- */
-      if (uShaderKey > 0.5) {
-        float m = max(texel.r, max(texel.g, texel.b));
-        float a = smoothstep(uKeyLo, uKeyHi, m);
-        texel = vec4(texel.rgb * step(uKeyLo * 0.6, m), a);
-      }
-
-      /* --- kilau laut: bintang kecil berkedip (deteksi high-pass agar busa tidak ikut) --- */
-      if (uSparkle > 0.0) {
-        float lum = lumOf(texel.rgb);
-        vec2 o = uTexel * 3.0;
-        float lm = (lumOf(texture2D(uMap, uv + vec2(o.x, 0.0)).rgb) +
-                    lumOf(texture2D(uMap, uv - vec2(o.x, 0.0)).rgb) +
-                    lumOf(texture2D(uMap, uv + vec2(0.0, o.y)).rgb) +
-                    lumOf(texture2D(uMap, uv - vec2(0.0, o.y)).rgb)) * 0.25;
-        float spark = clamp((lum - lm - 0.10) * 2.0, 0.0, 1.0) * smoothstep(0.75, 0.95, lum);
-        float ph = hash21(floor(uv * vec2(70.0, 40.0))) * 6.2831;
-        float tw = 0.5 + 0.5 * sin(t * (1.4 + ph * 0.25) + ph * 3.0);
-        texel.rgb *= 1.0 - spark * (1.0 - tw) * 0.85 * uSparkle;
-      }
-
-      /* --- napas cahaya matahari --- */
-      if (uSky > 0.0) {
-        vec2 dd = (vec2(uv.x, vTop) - uSun) * vec2(uImgAspect, 1.0);
-        float glow = exp(-dot(dd, dd) * 55.0) * (0.10 + 0.05 * sin(t * 0.55)) * uSunGlow;
-        texel.rgb += vec3(1.0, 0.86, 0.55) * glow;
-      }
-
-      /* --- fade tepi bawah (air Torii menyatu dengan dasar laut) --- */
-      float bf = 1.0 - smoothstep(uBottomFade.x, uBottomFade.y, vTop);
-
-      texel *= bf * uOpacity;     // premultiplied: skala RGB dan alpha bersama
-      gl_FragColor = texel;
-    }
-  `;
-
-  const VERT_SEA = `
-    varying vec2 vUv;
-    void main() {
-      vUv = position.xy * 0.5 + 0.5;
-      gl_Position = vec4(position.xy, 0.9999, 1.0);
-    }
-  `;
-
-  const FRAG_SEA = `
-    uniform vec3  uTop;
-    uniform vec3  uBottom;
-    uniform float uTime;
-    uniform float uHorizon;
-    varying vec2 vUv;
-    void main() {
-      float y = 1.0 - vUv.y;
-      float k = smoothstep(uHorizon, 1.0, y);
-      vec3 c = mix(uTop, uBottom, k);
-      float rip = sin(y * 140.0 + sin(vUv.x * 9.0 + uTime * 0.5) * 2.2 + uTime * 0.7) * 0.5 + 0.5;
-      c += (rip - 0.5) * 0.035 * k;
-      gl_FragColor = vec4(c, 1.0);
-    }
-  `;
-
-  const VERT_MOTE = `
-    uniform float uTime;
-    uniform float uScale;
-    uniform float uMaxPoint;
-    uniform float uSize;
-    uniform float uRise;
-    uniform float uWind;
-    uniform float uSway;
-    attribute float aSeed;
-    attribute float aScale;
-    attribute vec4  aWrap;     // x0, lebarX, y0, tinggiY  (volume pembungkus)
-    varying float vAlpha;
-    varying float vGlint;
-    varying float vHeat;
-
-    void main() {
-      vec3 p = position;
-      float t = uTime;
-      float sp = 0.55 + aSeed * 0.9;
-
-      p.y = aWrap.z + mod(p.y - aWrap.z + t * uRise * sp, aWrap.w);
-      p.x = aWrap.x + mod(p.x - aWrap.x + t * uWind * (0.4 + aSeed), aWrap.y);
-
-      float ph = aSeed * 62.8318;
-      p.x += sin(t * 0.37 + ph + p.y * 0.18) * uSway;
-      p.z += cos(t * 0.29 + ph * 1.3 + p.x * 0.11) * uSway * 0.7;
-      p.y += sin(t * 0.51 + ph * 0.7) * uSway * 0.25;
-
-      vec4 mv = modelViewMatrix * vec4(p, 1.0);
-      float d = -mv.z;
-      gl_Position = projectionMatrix * mv;
-
-      float fx = (p.x - aWrap.x) / aWrap.y;
-      float fy = (p.y - aWrap.z) / aWrap.w;
-      float fEdge = smoothstep(0.0, 0.12, fx) * (1.0 - smoothstep(0.88, 1.0, fx)) *
-                    smoothstep(0.0, 0.12, fy) * (1.0 - smoothstep(0.88, 1.0, fy));
-      float tw    = 0.55 + 0.45 * sin(t * (1.1 + aSeed * 2.3) + ph);
-      float fNear = smoothstep(2.0, 7.0, d);
-      float fFar  = 1.0 - smoothstep(70.0, 110.0, d);
-      vAlpha = tw * fNear * fFar * fEdge;
-      vGlint = smoothstep(0.85, 1.4, aScale);
-      vHeat  = 0.5 + 0.5 * sin(t * 0.8 + ph * 2.0);
-
-      float size = uSize * aScale * uScale / max(d, 0.001);
-      gl_PointSize = clamp(size, 1.5, uMaxPoint);
-    }
-  `;
-
-  const FRAG_MOTE = `
-    uniform vec3  uColor;
-    uniform vec3  uCore;
-    uniform float uOpacity;
-    varying float vAlpha;
-    varying float vGlint;
-    varying float vHeat;
-
-    void main() {
-      vec2 c = gl_PointCoord - 0.5;
-      float d = min(length(c) * 2.0, 1.0);
-      float glow = pow(max(1.0 - d, 0.0), 2.2);
-      float core = 1.0 - smoothstep(0.0, 0.30, d);
-      float glint = max(0.0, 1.0 - abs(c.x) * 14.0) * max(0.0, 1.0 - abs(c.y) * 2.4) +
-                    max(0.0, 1.0 - abs(c.y) * 14.0) * max(0.0, 1.0 - abs(c.x) * 2.4);
-      float a = (glow * 0.70 + core * 0.55 + glint * 0.35 * vGlint) * vAlpha * uOpacity;
-      vec3 col = mix(uColor, uCore, clamp(core * (0.5 + 0.5 * vHeat) + glint * 0.5, 0.0, 1.0));
-      // premultiplied: alpha keluaran dikurangi = setengah aditif, tetap terlihat di langit terang
-      gl_FragColor = vec4(col * a, a * 0.5);
-    }
-  `;
 
   /* ------------------------------------------------------------------ */
   /*  Util                                                               */
   /* ------------------------------------------------------------------ */
-  const TAU = Math.PI * 2;
-  const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const smooth01 = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
-  // acak deterministik (tata letak partikel sama setiap dimuat)
-  const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
-  /* ================================================================== */
-  /*  ALPHA KEYING (CPU, sekali saat dimuat)                             */
-  /*                                                                     */
-  /*  Gambar berlatar hitam = gambar yang sudah "premultiplied" terhadap */
-  /*  hitam. Maka RGB asli dipertahankan sebagai RGB premultiplied dan   */
-  /*  hanya ALPHA yang dihitung. Dengan blending premultiplied tidak ada */
-  /*  piksel abu-abu di tepi: hitam tidak menyumbang apa pun.            */
-  /* ================================================================== */
-  /* @@KEY_BEGIN */
-  function morphPass(src, w, h, r, horizontal, useMax) {
-    const dst = new Uint8Array(src.length);
-    if (horizontal) {
-      for (let y = 0; y < h; y++) {
-        const row = y * w;
-        for (let x = 0; x < w; x++) {
-          let v = useMax ? 0 : 255;
-          const x0 = x - r < 0 ? 0 : x - r;
-          const x1 = x + r >= w ? w - 1 : x + r;
-          for (let k = x0; k <= x1; k++) {
-            const s = src[row + k];
-            if (useMax ? s > v : s < v) v = s;
-          }
-          dst[row + x] = v;
-        }
-      }
-    } else {
-      for (let y = 0; y < h; y++) {
-        const y0 = y - r < 0 ? 0 : y - r;
-        const y1 = y + r >= h ? h - 1 : y + r;
-        for (let x = 0; x < w; x++) {
-          let v = useMax ? 0 : 255;
-          for (let k = y0; k <= y1; k++) {
-            const s = src[k * w + x];
-            if (useMax ? s > v : s < v) v = s;
-          }
-          dst[y * w + x] = v;
-        }
-      }
-    }
-    return dst;
-  }
-  const dilateGray = (a, w, h, r) => morphPass(morphPass(a, w, h, r, true, true), w, h, r, false, true);
-  const erodeGray = (a, w, h, r) => morphPass(morphPass(a, w, h, r, true, false), w, h, r, false, false);
-
-  /*
-   * Klasifikasi piksel transparan (alpha ~ 0):
-   *   mark = 1  transparan yang dipertahankan (latar luar + celah tertutup besar, mis. di antara tiang Torii)
-   *   mark = 2  lubang tertutup kecil -> akan diisi opak (retakan/bayangan gelap di dalam batu)
-   */
-  function classifyTransparent(a, w, h, thr, maxFill) {
-    const N = w * h;
-    const mark = new Uint8Array(N);
-    const stack = new Int32Array(N);
-    let sp = 0;
-    const push = (i) => { stack[sp++] = i; mark[i] = 1; };
-
-    for (let x = 0; x < w; x++) {
-      let i = x; if (a[i] < thr && !mark[i]) push(i);
-      i = (h - 1) * w + x; if (a[i] < thr && !mark[i]) push(i);
-    }
-    for (let y = 0; y < h; y++) {
-      let i = y * w; if (a[i] < thr && !mark[i]) push(i);
-      i = y * w + w - 1; if (a[i] < thr && !mark[i]) push(i);
-    }
-    while (sp > 0) {
-      const i = stack[--sp];
-      const x = i % w;
-      const y = (i - x) / w;
-      if (x > 0 && !mark[i - 1] && a[i - 1] < thr) push(i - 1);
-      if (x < w - 1 && !mark[i + 1] && a[i + 1] < thr) push(i + 1);
-      if (y > 0 && !mark[i - w] && a[i - w] < thr) push(i - w);
-      if (y < h - 1 && !mark[i + w] && a[i + w] < thr) push(i + w);
-    }
-
-    // komponen transparan yang tidak menyentuh tepi gambar
-    const comp = new Int32Array(N);
-    for (let s = 0; s < N; s++) {
-      if (mark[s] || a[s] >= thr) continue;
-      let cn = 0;
-      sp = 0;
-      stack[sp++] = s; mark[s] = 3;
-      while (sp > 0) {
-        const i = stack[--sp];
-        comp[cn++] = i;
-        const x = i % w;
-        const y = (i - x) / w;
-        if (x > 0 && !mark[i - 1] && a[i - 1] < thr) { mark[i - 1] = 3; stack[sp++] = i - 1; }
-        if (x < w - 1 && !mark[i + 1] && a[i + 1] < thr) { mark[i + 1] = 3; stack[sp++] = i + 1; }
-        if (y > 0 && !mark[i - w] && a[i - w] < thr) { mark[i - w] = 3; stack[sp++] = i - w; }
-        if (y < h - 1 && !mark[i + w] && a[i + w] < thr) { mark[i + w] = 3; stack[sp++] = i + w; }
-      }
-      const v = cn <= maxFill ? 2 : 1;
-      for (let k = 0; k < cn; k++) mark[comp[k]] = v;
-    }
-    return mark;
+  // Critically-damped smoothing (gaya Unity SmoothDamp): halus, tanpa lonjakan kecepatan awal
+  function smoothDamp(cur, target, st, smoothTime, dt) {
+    smoothTime = Math.max(0.0001, smoothTime);
+    const omega = 2 / smoothTime;
+    const x = omega * dt;
+    const e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+    const change = cur - target;
+    const temp = (st.v + omega * change) * dt;
+    st.v = (st.v - omega * temp) * e;
+    return target + (change + temp) * e;
   }
 
-  /*
-   * rgba  : Uint8ClampedArray RGBA hasil getImageData (baris pertama = atas gambar)
-   * opt   : { lo, hi, despeckle, close, fillHoles, band }
-   * hasil : Uint8Array RGBA premultiplied, baris dibalik ke orientasi GL (baris pertama = bawah)
-   */
-  function keyToPremultipliedRGBA(rgba, w, h, opt) {
-    const N = w * h;
-    const ref = w / 2576;                                   // semua radius & luas dinyatakan pada lebar 2576 px
-    const lo = opt.lo, hi = opt.hi;
-
-    // 1) alpha awal dari kecerahan (max kanal), kurva smoothstep
-    const lut = new Uint8Array(256);
-    for (let i = 0; i < 256; i++) {
-      const t = clamp((i / 255 - lo) / (hi - lo), 0, 1);
-      lut[i] = Math.round(255 * t * t * (3 - 2 * t));
-    }
-    let a = new Uint8Array(N);
-    for (let i = 0, p = 0; i < N; i++, p += 4) {
-      const r = rgba[p], g = rgba[p + 1], b = rgba[p + 2];
-      a[i] = lut[r > g ? (r > b ? r : b) : (g > b ? g : b)];
-    }
-
-    // 2) buang bintik noise JPG di luar tepi (opening 3x3)
-    if (opt.despeckle) a = dilateGray(erodeGray(a, w, h, 1), w, h, 1);
-
-    // 3) tutup retakan gelap sempit yang tembus ke latar (closing)
-    const cr = Math.round((opt.close || 0) * Math.max(ref, 0.5));
-    if (cr > 0) a = erodeGray(dilateGray(a, w, h, cr), w, h, cr);
-
-    // 4) isi lubang tertutup kecil; lindungi bagian dalam objek dari alpha parsial
-    const thr = 8;
-    const maxFill = Math.round((opt.fillHoles || 0) * ref * ref);
-    const mark = classifyTransparent(a, w, h, thr, maxFill);
-    const T = new Uint8Array(N);
-    for (let i = 0; i < N; i++) T[i] = mark[i] === 1 ? 255 : 0;
-    const band = Math.max(1, Math.round((opt.band || 3) * Math.max(ref, 0.5)));
-    const nearT = dilateGray(T, w, h, band);
-    for (let i = 0; i < N; i++) {
-      if (mark[i] === 1) a[i] = 0;
-      else if (mark[i] === 2) a[i] = 255;
-      else if (a[i] < 255 && nearT[i] === 0) a[i] = 255;
-    }
-
-    // 5) rakit RGBA premultiplied + balik baris (GL: baris pertama = bawah)
-    const out = new Uint8Array(N * 4);
-    for (let y = 0; y < h; y++) {
-      const sy = h - 1 - y;
-      for (let x = 0; x < w; x++) {
-        const i = sy * w + x;
-        const o = (y * w + x) * 4;
-        const al = a[i];
-        if (al !== 0) {
-          const p = i * 4;
-          out[o] = rgba[p]; out[o + 1] = rgba[p + 1]; out[o + 2] = rgba[p + 2];
-        }
-        out[o + 3] = al;
-      }
-    }
-    return out;
-  }
-  /* @@KEY_END */
-
-  /* ================================================================== */
-  /*  LAYOUT (fungsi murni: bisa diuji tanpa WebGL)                      */
-  /*                                                                     */
-  /*  Setiap bidang dibuat cukup besar untuk menutupi layar pada posisi  */
-  /*  kamera awal + margin untuk seluruh gerak mouse. Margin dihitung    */
-  /*  dari jarak layer: layer dekat bergeser jauh lebih banyak daripada  */
-  /*  layer jauh (itulah parallax), sehingga butuh margin lebih besar.   */
-  /*  Horizon tiap gambar disejajarkan di y = 0 dunia, jadi susunan      */
-  /*  tetap benar walau gambar punya tinggi horizon berbeda-beda.        */
-  /* ================================================================== */
-  /* @@LAYOUT_BEGIN */
-  // FOV dasar: layar potret memakai FOV lebih lebar agar volume tetap terlihat
-  function baseFovFor(cfg, aspect) {
-    return aspect < 1 ? cfg.camera.fov + (1 - aspect) * 14 : cfg.camera.fov;
+  function rng(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
   }
 
-  function computeLayout(cfg, aspect) {
-    const C = cfg.camera, P = cfg.pointer;
-    const fov = baseFovFor(cfg, aspect);
-    const tanH = Math.tan(fov * Math.PI / 360);
-    const tanW = tanH * aspect;
-    // rasio pelebaran frustum saat FOV-kick (scroll cepat) -> dipakai sebagai margin tambahan
-    const kick = C.fovKick ? Math.tan((fov + C.fovKickMax) * Math.PI / 360) / tanH : 1;
-    const items = [];
-    for (let li = 0; li < cfg.layers.length; li++) {
-      const L = cfg.layers[li];
-      const d = C.zStart - L.z;
-      const V = 2 * d * tanH;                         // tinggi pandang pada kedalaman ini
-      const Wd = V * aspect;                          // lebar pandang
-      const imgAspect = L.imgAspect || cfg.imageAspect;
-      // margin pergeseran: geser kamera + napas idle + yaw/pitch (di tepi layar dikali 1+tan^2) + FOV-kick
-      const mx = P.shift + P.breath + P.yaw * d * (1 + tanW * tanW) + 0.2 + Wd * (kick - 1) / 2;
-      const my = P.shift * 0.7 + P.breath * 0.6 + P.pitch * d * (1 + tanH * tanH) + 0.1 + V * (kick - 1) / 2;
+  /* ------------------------------------------------------------------ */
+  /*  GLSL                                                               */
+  /* ------------------------------------------------------------------ */
+  const GLSL_COMMON = `
+uniform vec3 uFogColor;
+uniform float uFogDensity;
+uniform vec3 uSunDir;
+uniform vec3 uSunColor;
 
-      let w = Math.max(Wd * 1.02, Wd + 2 * mx);
-      let h = w / imgAspect;
-      if (L.minHeight && h < V * L.minHeight) { h = V * L.minHeight; w = h * imgAspect; }
+float hash21(vec2 p){
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float vnoise(vec2 p){
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float a = hash21(i);
+  float b = hash21(i + vec2(1.0, 0.0));
+  float c = hash21(i + vec2(0.0, 1.0));
+  float d = hash21(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+vec3 hazeAt(vec3 d){
+  float sd = max(dot(d, uSunDir), 0.0);
+  return uFogColor + uSunColor * (pow(sd, 6.0) * 0.28 + pow(sd, 64.0) * 0.55);
+}
+vec3 applyFog(vec3 col, vec3 wpos){
+  vec3 v = wpos - cameraPosition;
+  float dist = length(v);
+  float f = 1.0 - exp(-dist * dist * uFogDensity * uFogDensity);
+  vec3 dh = normalize(vec3(v.x, 0.0, v.z - 0.0001));
+  return mix(col, hazeAt(dh), f);
+}
+`;
 
-      // layar sempit/portrait: geser bidang agar titik penting (Torii, matahari) masuk ke tengah
-      let cx = 0;
-      const port = clamp((imgAspect - aspect) / (imgAspect - 0.6), 0, 1) * 0.85;
-      if (L.focus != null && port > 0) {
-        const lim = Math.max(0, (w - Wd) / 2 - mx);
-        cx = clamp((0.5 - L.focus) * w * port, -lim, lim);
-      }
+  const GLSL_SKY = `
+uniform vec3 uMid;
+uniform vec3 uZenith;
+vec3 skyBase(vec3 d){
+  float hp = max(d.y, 0.0);
+  float a = smoothstep(0.0, 0.30, hp);
+  float b = smoothstep(0.15, 0.90, hp);
+  vec3 col = mix(mix(uFogColor, uMid, a), uZenith, b);
+  float sd = max(dot(d, uSunDir), 0.0);
+  col += uSunColor * (pow(sd, 6.0) * 0.28 + pow(sd, 64.0) * 0.55 + pow(sd, 1400.0) * 6.0);
+  return col;
+}
+`;
 
-      let cy;
-      if (L.anchor === 'bottom') {
-        const bottom = C.height - (1 - C.horizonStart) * V - 0.02 * V - my;
-        cy = bottom + h / 2;
-      } else {
-        cy = ((L.horizon != null ? L.horizon : 0.5) - 0.5) * h;       // horizon gambar -> y = 0 dunia
-      }
+  const SKY_VS = `
+varying vec3 vDir;
+void main(){
+  vDir = position;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+`;
 
-      items.push({
-        id: L.id, z: L.z, cx: cx, cy: cy, w: w, h: h,
-        focusX: cx + ((L.focus != null ? L.focus : 0.5) - 0.5) * w     // posisi dunia titik fokus
-      });
-    }
-    return items;
+  const SKY_FS = GLSL_COMMON + GLSL_SKY + `
+uniform float uTime;
+varying vec3 vDir;
+void main(){
+  vec3 d = normalize(vDir);
+  vec3 col = skyBase(d);
+  float sd = max(dot(d, uSunDir), 0.0);
+  vec2 cuv = d.xz / (max(d.y, 0.0) + 0.28) * 1.4 + vec2(uTime * 0.006, 0.0);
+  float n = vnoise(cuv * vec2(1.2, 3.2)) * 0.55
+          + vnoise(cuv * vec2(2.6, 6.8) + 3.7) * 0.30
+          + vnoise(cuv * vec2(5.8, 14.0) + 9.1) * 0.15;
+  float cl = smoothstep(0.50, 0.80, n) * smoothstep(0.01, 0.10, d.y) * (1.0 - smoothstep(0.30, 0.62, d.y));
+  vec3 cloudCol = mix(uMid * 0.9, uSunColor, pow(sd, 2.5) * 0.85 + 0.12);
+  col = mix(col, cloudCol, cl * 0.6);
+  col += (hash21(gl_FragCoord.xy) - 0.5) * (2.0 / 255.0);
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+  const SOLID_VS = `
+uniform float uMirror;
+varying vec3 vWorld;
+varying vec3 vNormal;
+void main(){
+  vec4 lp = vec4(position, 1.0);
+  vec3 ln = normal;
+  #ifdef USE_INSTANCING
+    lp = instanceMatrix * lp;
+    ln = mat3(instanceMatrix) * ln;
+  #endif
+  vec4 wp = modelMatrix * lp;
+  vec3 wn = normalize(mat3(modelMatrix) * ln);
+  if (uMirror > 0.5) { wn.y = -wn.y; }
+  vWorld = wp.xyz;
+  vNormal = wn;
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}
+`;
+
+  const SOLID_FS = GLSL_COMMON + `
+uniform vec3 uColor;
+uniform vec3 uEmissive;
+uniform float uRim;
+uniform vec3 uAmbS;
+uniform vec3 uAmbG;
+uniform vec3 uFillDir;
+uniform vec3 uFillColor;
+varying vec3 vWorld;
+varying vec3 vNormal;
+void main(){
+  vec3 n = normalize(vNormal);
+  vec3 V = normalize(cameraPosition - vWorld);
+  float hemi = n.y * 0.5 + 0.5;
+  vec3 amb = mix(uAmbG, uAmbS, hemi);
+  float ndl = max(dot(n, uSunDir), 0.0);
+  float fillK = max(dot(n, uFillDir), 0.0);
+  float rim = pow(1.0 - max(dot(n, V), 0.0), 3.0) * smoothstep(-0.3, 0.7, dot(n, uSunDir));
+  vec3 col = uColor * (amb + uSunColor * ndl * 0.8 + uFillColor * fillK) + uSunColor * rim * uRim + uEmissive;
+  col = applyFog(col, vWorld);
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+  const PATH_VS = `
+varying vec3 vWorld;
+void main(){
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vWorld = wp.xyz;
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}
+`;
+
+  const PATH_FS = GLSL_COMMON + `
+uniform vec3 uStoneA;
+uniform vec3 uStoneB;
+uniform vec3 uAmbS;
+uniform vec3 uFillDir;
+uniform vec3 uFillColor;
+varying vec3 vWorld;
+void main(){
+  vec3 toCam = cameraPosition - vWorld;
+  float dist = length(toCam);
+  vec3 V = toCam / dist;
+  vec2 g = vec2(vWorld.x / 1.45, vWorld.z / 1.05);
+  g.x += mod(floor(g.y), 2.0) * 0.5;
+  vec2 id = floor(g);
+  vec2 f = fract(g);
+  float r = hash21(id + 3.7);
+  float e = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y));
+  float gap = smoothstep(0.0, 0.08, e);
+  gap = mix(1.0, gap, 1.0 - smoothstep(14.0, 60.0, dist));
+  vec3 base = mix(uStoneA, uStoneB, r);
+  base *= mix(0.45, 1.0, gap);
+  vec3 up = vec3(0.0, 1.0, 0.0);
+  vec3 col = base * (uAmbS * 0.95 + uFillColor * max(dot(up, uFillDir), 0.0));
+  vec3 R = reflect(-V, up);
+  float sd = max(dot(R, uSunDir), 0.0);
+  float wet = mix(0.35, 1.0, r) * gap;
+  col += uSunColor * (pow(sd, 120.0) * 1.4 + pow(sd, 14.0) * 0.30) * wet;
+  col = applyFog(col, vWorld);
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+  const WATER_VS = `
+varying vec3 vWorld;
+void main(){
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vWorld = wp.xyz;
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}
+`;
+
+  const WATER_FS = GLSL_COMMON + GLSL_SKY + `
+uniform float uTime;
+uniform vec3 uDeep;
+varying vec3 vWorld;
+void main(){
+  vec3 toCam = cameraPosition - vWorld;
+  float dist = length(toCam);
+  vec3 V = toCam / dist;
+  vec2 p = vWorld.xz;
+  float t = uTime;
+  float farK = exp(-dist * 0.035);
+  vec2 s = vec2(0.0);
+  s += vec2(0.80, 0.60) * cos(dot(p, vec2(0.80, 0.60)) * 1.7 + t * 1.1) * 0.35;
+  s += vec2(-0.50, 0.87) * cos(dot(p, vec2(-0.50, 0.87)) * 2.9 + t * 1.5) * 0.25;
+  s += vec2(0.15, -0.99) * cos(dot(p, vec2(0.15, -0.99)) * 5.3 + t * 2.1) * 0.16 * (0.4 + 0.6 * farK);
+  s += vec2(-0.95, -0.31) * cos(dot(p, vec2(-0.95, -0.31)) * 8.7 + t * 2.6) * 0.10 * farK;
+  vec3 N = normalize(vec3(-s.x * 0.05, 1.0, -s.y * 0.05));
+  vec3 R = reflect(-V, N);
+  R.y = abs(R.y);
+  vec3 refl = skyBase(R);
+  float fres = 0.03 + 0.97 * pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 4.0);
+  vec3 col = mix(uDeep, refl, clamp(fres * 1.15 + 0.12, 0.0, 1.0));
+  float sd = max(dot(R, uSunDir), 0.0);
+  float tw = pow(vnoise(p * 5.0 + vec2(t * 0.8, -t * 0.6)), 6.0);
+  col += uSunColor * pow(sd, 24.0) * tw * 2.2;
+  col = applyFog(col, vWorld);
+  float f = 1.0 - exp(-dist * dist * uFogDensity * uFogDensity);
+  float a = mix(0.62, 1.0, f);
+  gl_FragColor = vec4(col, a);
+}
+`;
+
+  const MOUNT_VS = `
+attribute float aShade;
+varying float vShade;
+varying vec3 vWorld;
+void main(){
+  vShade = aShade;
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vWorld = wp.xyz;
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}
+`;
+
+  const MOUNT_FS = GLSL_COMMON + `
+uniform vec3 uTop;
+uniform vec3 uBase;
+varying float vShade;
+varying vec3 vWorld;
+void main(){
+  vec3 col = mix(uBase, uTop, pow(clamp(vShade, 0.0, 1.0), 0.8));
+  col = applyFog(col, vWorld);
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+  const GRASS_VS = `
+attribute vec3 aOffset;
+attribute vec3 aParams;
+uniform float uTime;
+uniform float uWind;
+varying float vY;
+varying vec3 vWorld;
+varying float vPhase;
+void main(){
+  float h = aParams.x;
+  float rot = aParams.y;
+  float ph = aParams.z;
+  float c = cos(rot);
+  float s = sin(rot);
+  float y = position.y;
+  vec3 local = vec3(position.x * 0.07 * c, y * h, -position.x * 0.07 * s);
+  float sway = sin(uTime * 1.6 + aOffset.x * 0.35 + aOffset.z * 0.27 + ph) * 0.6
+             + sin(uTime * 2.7 + aOffset.x * 0.9 + ph * 1.7) * 0.25;
+  float gust = sin(uTime * 0.5 + aOffset.z * 0.08) * 0.5 + 0.5;
+  float bend = y * y * h * 0.22 * uWind * (0.5 + gust);
+  local.x += sway * bend;
+  local.z += sway * bend * 0.35;
+  vec4 w = vec4(aOffset + local, 1.0);
+  vWorld = w.xyz;
+  vY = y;
+  vPhase = ph;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}
+`;
+
+  const GRASS_FS = GLSL_COMMON + `
+uniform vec3 uBase;
+uniform vec3 uTip;
+varying float vY;
+varying vec3 vWorld;
+varying float vPhase;
+void main(){
+  vec3 col = mix(uBase, uTip, smoothstep(0.0, 1.0, vY));
+  col *= 0.8 + 0.4 * fract(vPhase * 3.1);
+  vec3 v = normalize(vWorld - cameraPosition);
+  vec3 vh = normalize(vec3(v.x, 0.0, v.z - 0.0001));
+  vec3 sh = normalize(vec3(uSunDir.x, 0.0, uSunDir.z));
+  float back = pow(max(dot(vh, sh), 0.0), 2.0);
+  col += uSunColor * back * vY * vY * 0.55;
+  col = applyFog(col, vWorld);
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+  const PTS_VS = `
+attribute vec4 aSeed;
+uniform float uTime;
+uniform float uScale;
+uniform float uSize;
+uniform float uDrift;
+uniform float uFall;
+uniform float uWrapH;
+uniform float uBaseY;
+uniform float uTwinkle;
+uniform float uFogDensity;
+varying float vAlpha;
+void main(){
+  vec3 p = position;
+  float ph = aSeed.x;
+  float spd = aSeed.z;
+  p.x += sin(uTime * 0.35 * spd + ph) * uDrift;
+  p.z += cos(uTime * 0.27 * spd + ph * 1.7) * uDrift;
+  p.y += sin(uTime * 0.5 * spd + ph * 2.3) * uDrift * 0.55;
+  if (uFall > 0.0) {
+    p.y = uBaseY + mod(p.y - uBaseY - uTime * uFall * spd, uWrapH);
+    p.x += sin(uTime * 0.7 + ph * 3.0) * 0.7;
+    p.z += cos(uTime * 0.6 + ph * 2.0) * 0.5;
   }
-  /* @@LAYOUT_END */
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  float dist = max(-mv.z, 0.3);
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = clamp(uSize * aSeed.y * uScale / dist, 1.0, 60.0);
+  float tw = (1.0 - uTwinkle) + uTwinkle * (0.5 + 0.5 * sin(uTime * (1.3 + aSeed.y * 1.7) + ph * 5.0));
+  float fog = exp(-dist * dist * uFogDensity * uFogDensity);
+  vAlpha = tw * fog * smoothstep(0.3, 1.5, dist);
+}
+`;
+
+  const PTS_FS = `
+uniform vec3 uColor;
+uniform float uOpacity;
+uniform float uSharp;
+varying float vAlpha;
+void main(){
+  vec2 c = gl_PointCoord - 0.5;
+  float d = clamp(length(c) * 2.0, 0.0, 1.0);
+  float a = pow(1.0 - d, uSharp);
+  gl_FragColor = vec4(uColor, a * vAlpha * uOpacity);
+}
+`;
 
   /* ------------------------------------------------------------------ */
   /*  Init                                                               */
   /* ------------------------------------------------------------------ */
   function init() {
+    const C = CONFIG.camera;
+    const PT = CONFIG.pointer;
+    const Q = CONFIG.quality;
     const canvas = document.getElementById(CONFIG.canvasId);
-    if (!canvas) { console.warn('[scene3d] <canvas id="' + CONFIG.canvasId + '"> tidak ditemukan.'); return; }
-    if (typeof THREE === 'undefined') { console.warn('[scene3d] Three.js belum dimuat. Muat three.min.js (r128) sebelum scene3d.js.'); return; }
-    if (location.protocol === 'file:') {
-      console.warn('[scene3d] Dibuka lewat file://. Browser memblokir tekstur WebGL dari file lokal; jalankan lewat server lokal (mis. "npx serve" atau "python3 -m http.server").');
+    const loader = document.getElementById(CONFIG.loaderId);
+
+    let resolveReady;
+    const readyPromise = new Promise((r) => { resolveReady = r; });
+
+    function showLoaderError(msg) {
+      console.error('[scene3d]', msg);
+      if (loader) {
+        const t = loader.querySelector('.scene-loader-text');
+        if (t) t.textContent = 'Gagal memuat latar 3D';
+        loader.classList.add('is-error');
+        setTimeout(() => loader.classList.add('is-ready'), 1200);
+      }
+      document.documentElement.classList.remove('scene3d-loading');
+    }
+    function exposeStub() {
+      window.Scene3D = {
+        pause: function () {},
+        resume: function () {},
+        dispose: function () {},
+        ready: readyPromise,
+        config: CONFIG
+      };
     }
 
-    const isCoarse = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
-      /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
-    const reduceMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-    let reduceMotion = !!(reduceMq && reduceMq.matches);
-
-    if (CONFIG.applyCanvasStyles) {
-      Object.assign(canvas.style, {
-        position: 'fixed', top: '0', left: '0', width: '100%', height: '100%',
-        zIndex: '-2', pointerEvents: 'none', display: 'block'
-      });
-      // 100lvh menjaga ukuran canvas tetap saat address bar Android muncul/hilang
-      try { if (window.CSS && CSS.supports && CSS.supports('height', '100lvh')) canvas.style.height = '100lvh'; } catch (e) { /* abaikan */ }
+    if (!canvas || typeof THREE === 'undefined') {
+      showLoaderError(!canvas ? 'Kanvas #' + CONFIG.canvasId + ' tidak ditemukan.' : 'three.js belum dimuat.');
+      resolveReady(false);
+      exposeStub();
+      return;
     }
-    canvas.style.opacity = '0';
-    document.documentElement.classList.add('scene3d-loading');
 
     /* ---- Renderer ---- */
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({
         canvas: canvas,
-        antialias: false,
-        alpha: true,
-        depth: false,
+        antialias: true,
+        alpha: false,
         stencil: false,
         powerPreference: 'high-performance'
       });
     } catch (err) {
-      console.warn('[scene3d] WebGL tidak tersedia:', err);
-      canvas.style.display = 'none';
-      const loader = document.getElementById('sceneLoader');
-      if (loader) {
-        loader.querySelector('.scene-loader-text').textContent = 'Latar 3D tidak tersedia';
-        loader.classList.add('is-error');
-        setTimeout(() => loader.classList.add('is-ready'), 1200);
-      }
+      showLoaderError('WebGL tidak tersedia: ' + (err && err.message));
+      resolveReady(false);
+      exposeStub();
       return;
     }
-    renderer.setClearColor(new THREE.Color(CONFIG.sea.bottom), CONFIG.opaqueBackground ? 1 : 0);
 
-    let pixelRatio = Math.min(window.devicePixelRatio || 1, CONFIG.maxPixelRatio);
-    const gl = renderer.getContext();
-    let hwMaxPoint = 64;
-    try { const r = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE); if (r && r[1]) hwMaxPoint = r[1]; } catch (e) { /* abaikan */ }
-    const isGL2 = !!(renderer.capabilities && renderer.capabilities.isWebGL2);
-    const maxAniso = Math.min(4, (renderer.capabilities && renderer.capabilities.getMaxAnisotropy) ? renderer.capabilities.getMaxAnisotropy() : 1);
+    const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const isCoarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    const mobile = isCoarse || window.innerWidth < 760;
 
-    const C = CONFIG.camera;
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(C.fov, 1, C.near, C.far);
-    camera.rotation.order = 'YXZ';
+    if (CONFIG.applyCanvasStyles) {
+      const s = canvas.style;
+      s.position = 'fixed';
+      s.top = '0';
+      s.left = '0';
+      s.width = '100%';
+      s.height = '100%';
+      s.zIndex = '-1';
+      s.display = 'block';
+      s.pointerEvents = 'none';
+      s.opacity = '0';
+    }
+
+    let pixelRatio = clamp(window.devicePixelRatio || 1, CONFIG.minPixelRatio, CONFIG.maxPixelRatio);
+
+    /* ---- Pencatat listener & resource (untuk dispose) ---- */
+    const listeners = [];
+    function on(target, type, fn, opts) {
+      target.addEventListener(type, fn, opts);
+      listeners.push([target, type, fn, opts]);
+    }
+    const geos = [];
+    const materials = [];
+
+    /* ---- Helper warna/vektor ---- */
+    const V3 = (r, g, b) => new THREE.Vector3(r, g, b);
+    const hex3 = (h) => V3(((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255);
 
     /* ---- Uniform bersama ---- */
-    const U = {
-      time: { value: 0 },
-      scale: { value: 600 },
-      maxPoint: { value: 64 }
+    const sunDir = new THREE.Vector3(0.04, 0.085, -1).normalize();
+    const SH = {
+      uTime: { value: 0 },
+      uSunDir: { value: sunDir },
+      uSunColor: { value: hex3(0xffc27f) },
+      uFogColor: { value: hex3(0xf3a57e) },
+      uFogDensity: { value: CONFIG.fogDensity },
+      uMid: { value: hex3(0xb2698c) },
+      uZenith: { value: hex3(0x2f2b66) },
+      uAmbS: { value: V3(0.42, 0.34, 0.52) },
+      uAmbG: { value: V3(0.20, 0.13, 0.17) },
+      uFillDir: { value: new THREE.Vector3(0.35, 0.45, 1.0).normalize() },
+      uFillColor: { value: V3(0.36, 0.28, 0.40) }
     };
+    const uScale = { value: 800 };
 
-    /* ---- Dasar laut prosedural (cadangan di belakang semua layer) ---- */
-    const seaMat = new THREE.ShaderMaterial({
-      uniforms: {
-        uTop: { value: new THREE.Color(CONFIG.sea.top) },
-        uBottom: { value: new THREE.Color(CONFIG.sea.bottom) },
-        uTime: U.time,
-        uHorizon: { value: C.horizonStart }
-      },
-      vertexShader: VERT_SEA,
-      fragmentShader: FRAG_SEA,
+    /* ---- Scene & kamera ---- */
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(C.fovLandscape, 1, C.near, C.far);
+    camera.rotation.order = 'YXZ';
+    renderer.setClearColor(new THREE.Color(0, 0, 0), 1);
+    const world = new THREE.Group();
+    const mirror = new THREE.Group();   // salinan terbalik di bawah air => pantulan planar
+    mirror.scale.set(1, -1, 1);
+    scene.add(world);
+    scene.add(mirror);
+
+    /* ---- Fabrik material ---- */
+    function makeSolid(colorHex, o, isMirror) {
+      o = o || {};
+      const u = Object.assign({}, SH, {
+        uColor: { value: hex3(colorHex) },
+        uEmissive: { value: o.emissive ? hex3(o.emissive) : V3(0, 0, 0) },
+        uRim: { value: o.rim === undefined ? 0.9 : o.rim },
+        uMirror: { value: isMirror ? 1 : 0 }
+      });
+      const m = new THREE.ShaderMaterial({ uniforms: u, vertexShader: SOLID_VS, fragmentShader: SOLID_FS });
+      materials.push(m);
+      return m;
+    }
+    function pair(colorHex, o) {
+      return { n: makeSolid(colorHex, o, false), m: makeSolid(colorHex, o, true) };
+    }
+    function part(geo, matPair, locals) {
+      geos.push(geo);
+      return { geo: geo, mat: matPair, locals: locals };
+    }
+
+    /* ---- Instancing helper ---- */
+    const _m1 = new THREE.Matrix4();
+    const _m2 = new THREE.Matrix4();
+    const _q = new THREE.Quaternion();
+    const _e = new THREE.Euler();
+    const _p = new THREE.Vector3();
+    const _s = new THREE.Vector3();
+    function composeM(out, p, r, s) {
+      _e.set(r[0], r[1], r[2]);
+      _q.setFromEuler(_e);
+      _p.set(p[0], p[1], p[2]);
+      _s.set(s[0], s[1], s[2]);
+      return out.compose(_p, _q, _s);
+    }
+    function buildInstanced(parts, placements, parent, isMirror) {
+      parts.forEach((pt) => {
+        const lms = pt.locals.map((l) => composeM(new THREE.Matrix4(), l.p || [0, 0, 0], l.r || [0, 0, 0], l.s || [1, 1, 1]));
+        const count = placements.length * lms.length;
+        const mesh = new THREE.InstancedMesh(pt.geo, isMirror ? pt.mat.m : pt.mat.n, count);
+        let idx = 0;
+        placements.forEach((pl) => {
+          composeM(_m1, pl.p, pl.r || [0, 0, 0], pl.s || [1, 1, 1]);
+          lms.forEach((lm) => {
+            _m2.multiplyMatrices(_m1, lm);
+            mesh.setMatrixAt(idx++, _m2);
+          });
+        });
+        mesh.instanceMatrix.needsUpdate = true;
+        mesh.frustumCulled = false;
+        parent.add(mesh);
+      });
+    }
+    function addMeshBoth(geo, matPair, x, y, z) {
+      geos.push(geo);
+      const a = new THREE.Mesh(geo, matPair.n);
+      a.position.set(x, y, z);
+      world.add(a);
+      const b = new THREE.Mesh(geo, matPair.m);
+      b.position.set(x, y, z);
+      mirror.add(b);
+    }
+
+    /* ================================================================== */
+    /*  Langit                                                             */
+    /* ================================================================== */
+    const skyGeo = new THREE.SphereGeometry(300, 32, 20);
+    geos.push(skyGeo);
+    const skyMat = new THREE.ShaderMaterial({
+      uniforms: Object.assign({}, SH),
+      vertexShader: SKY_VS,
+      fragmentShader: SKY_FS,
+      side: THREE.BackSide,
       depthTest: false,
       depthWrite: false
     });
-    const seaGeo = new THREE.PlaneGeometry(2, 2);
-    const seaMesh = new THREE.Mesh(seaGeo, seaMat);
-    seaMesh.frustumCulled = false;
-    seaMesh.renderOrder = -10;
-    seaMesh.visible = CONFIG.opaqueBackground;
-    scene.add(seaMesh);
+    materials.push(skyMat);
+    const sky = new THREE.Mesh(skyGeo, skyMat);
+    sky.frustumCulled = false;
+    sky.renderOrder = -10;
+    scene.add(sky);
 
-    /* ---- Bidang layer ---- */
-    const planeGeo = new THREE.PlaneGeometry(1, 1);
-    const layerObjs = [];     // { cfg, mesh, mat, tex, baseY, intro }
-    const motes = [];         // { points, geo, slab, count }
-    const disposables = [];
-
-    function createLayerMesh(L, tex, shaderKey, imgW, imgH) {
-      const mat = new THREE.ShaderMaterial({
-        uniforms: {
-          uMap: { value: tex },
-          uTime: U.time,
-          uOpacity: { value: 0 },
-          uShaderKey: { value: shaderKey ? 1 : 0 },
-          uKeyLo: { value: L.key ? L.key.lo : 0.045 },
-          uKeyHi: { value: L.key ? L.key.hi : 0.11 },
-          uBottomFade: { value: new THREE.Vector2(L.bottomFade ? L.bottomFade[0] : 2.0, L.bottomFade ? L.bottomFade[1] : 3.0) },
-          uTexel: { value: new THREE.Vector2(1 / imgW, 1 / imgH) },
-          uWave: { value: 0 },
-          uGrass: { value: 0 },
-          uSky: { value: 0 },
-          uSparkle: { value: 0 },
-          uSun: { value: new THREE.Vector2(CONFIG.sun.u, CONFIG.sun.v) },
-          uSunGlow: { value: CONFIG.sun.glow },
-          uImgAspect: { value: imgW / imgH }
-        },
-        vertexShader: VERT_LAYER,
-        fragmentShader: FRAG_LAYER,
-        transparent: true,
-        premultipliedAlpha: true,
-        depthTest: false,
-        depthWrite: false
-      });
-      const mesh = new THREE.Mesh(planeGeo, mat);
-      mesh.frustumCulled = false;
-      mesh.renderOrder = L.order;
-      mesh.visible = false;
-      scene.add(mesh);
-      const obj = { cfg: L, mesh: mesh, mat: mat, tex: tex, baseY: 0, intro: 0 };
-      layerObjs.push(obj);
-      return obj;
-    }
-
-    /* ---- Pemuatan & pemrosesan tekstur ---- */
-    function loadImage(url) {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        if (location.protocol !== 'file:') img.crossOrigin = 'anonymous';
-        img.onload = () => resolve(img);
-        img.onerror = () => reject(new Error('[scene3d] Gagal memuat tekstur: ' + url + ' (periksa nama file dan jalankan lewat HTTP server)'));
-        img.src = url;
-      });
-    }
-
-    const nextTick = () => new Promise((r) => setTimeout(r, 0));
-
-    function configureTexture(tex, w, h, mipmaps) {
-      const pot = (n) => (n & (n - 1)) === 0;
-      tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
-      tex.magFilter = THREE.LinearFilter;
-      if (mipmaps && (isGL2 || (pot(w) && pot(h)))) {
-        tex.minFilter = THREE.LinearMipmapLinearFilter;
-        tex.generateMipmaps = true;
-      } else {
-        tex.minFilter = THREE.LinearFilter;
-        tex.generateMipmaps = false;
-      }
-      tex.anisotropy = maxAniso;
-      tex.needsUpdate = true;
-    }
-
-    function buildTexture(img, L) {
-      const maxW = isCoarse ? CONFIG.textureMaxWidth.mobile : CONFIG.textureMaxWidth.desktop;
-      const scale = Math.min(1, maxW / img.naturalWidth);
-      const w = Math.max(1, Math.round(img.naturalWidth * scale));
-      const h = Math.max(1, Math.round(img.naturalHeight * scale));
-
-      const cv = document.createElement('canvas');
-      cv.width = w; cv.height = h;
-      const ctx = cv.getContext('2d', { willReadFrequently: true });
-      ctx.imageSmoothingEnabled = true;
-      try { ctx.imageSmoothingQuality = 'high'; } catch (e) { /* abaikan */ }
-      ctx.drawImage(img, 0, 0, w, h);
-
-      if (!L.key) {                                   // gambar opak (langit)
-        const tex = new THREE.CanvasTexture(cv);
-        configureTexture(tex, w, h, true);
-        return { tex: tex, shaderKey: false, w: w, h: h };
-      }
-
-      try {
-        const id = ctx.getImageData(0, 0, w, h);
-        const data = keyToPremultipliedRGBA(id.data, w, h, L.key);
-        const tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat, THREE.UnsignedByteType);
-        tex.flipY = false;
-        tex.premultiplyAlpha = false;
-        tex.unpackAlignment = 1;
-        configureTexture(tex, w, h, true);
-        return { tex: tex, shaderKey: false, w: w, h: h };
-      } catch (err) {
-        // canvas ter-taint (CORS) -> keying luminance di shader dengan tekstur gambar apa adanya
-        console.warn('[scene3d] Keying CPU gagal untuk "' + L.id + '", memakai keying shader:', err);
-        const tex = new THREE.Texture(img);
-        configureTexture(tex, img.naturalWidth, img.naturalHeight, true);
-        return { tex: tex, shaderKey: true, w: img.naturalWidth, h: img.naturalHeight };
-      }
-    }
-
-    /* ---- Partikel cahaya / buih emas ---- */
-    const moteColor = new THREE.Color(CONFIG.particles.color);
-    const moteCore = new THREE.Color(CONFIG.particles.core);
-    const PC = CONFIG.particles;
-    const totalMotes = isCoarse ? PC.mobile : PC.desktop;
-
-    function buildMotes() {
-      let wsum = 0;
-      PC.slabs.forEach((s) => { wsum += s.weight; });
-      PC.slabs.forEach((slab, si) => {
-        const count = Math.max(8, Math.round(totalMotes * slab.weight / wsum));
-        const geo = new THREE.BufferGeometry();
-        geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3));
-        geo.setAttribute('aSeed', new THREE.BufferAttribute(new Float32Array(count), 1));
-        geo.setAttribute('aScale', new THREE.BufferAttribute(new Float32Array(count), 1));
-        geo.setAttribute('aWrap', new THREE.BufferAttribute(new Float32Array(count * 4), 4));
-        const mat = new THREE.ShaderMaterial({
-          uniforms: {
-            uTime: U.time, uScale: U.scale, uMaxPoint: U.maxPoint,
-            uSize: { value: slab.size },
-            uRise: { value: slab.rise },
-            uWind: { value: slab.rise * (0.35 + rnd(si * 5 + 3) * 0.3) },
-            uSway: { value: slab.sway },
-            uColor: { value: moteColor }, uCore: { value: moteCore },
-            uOpacity: { value: 0 }
-          },
-          vertexShader: VERT_MOTE,
-          fragmentShader: FRAG_MOTE,
-          transparent: true,
-          premultipliedAlpha: true,
-          depthTest: false,
-          depthWrite: false
-        });
-        const points = new THREE.Points(geo, mat);
-        points.frustumCulled = false;
-        points.renderOrder = slab.order;
-        scene.add(points);
-        motes.push({ points: points, geo: geo, mat: mat, slab: slab, count: count, seedBase: si * 1000 });
-      });
-    }
-
-    // posisi dihitung dari volume pandang pada kamera awal (dipanggil ulang saat aspek berubah)
-    function layoutMotes(aspect) {
-      const tanH = Math.tan(baseFovFor(CONFIG, aspect) * Math.PI / 360);
-      motes.forEach((m) => {
-        const pos = m.geo.attributes.position.array;
-        const seed = m.geo.attributes.aSeed.array;
-        const scl = m.geo.attributes.aScale.array;
-        const wrap = m.geo.attributes.aWrap.array;
-        for (let j = 0; j < m.count; j++) {
-          const s = m.seedBase + j * 13;
-          const z = lerp(m.slab.zMin, m.slab.zMax, rnd(s + 1));
-          const d = Math.max(3, C.zStart - z);
-          const V = 2 * d * tanH;
-          const halfW = V * Math.max(aspect, 1.0) * 0.5 * 1.3;
-          const yc = C.height + (C.horizonStart - 0.5) * V;
-          const yr = V * 1.3;
-          const x = (rnd(s + 2) * 2 - 1) * halfW;
-          const y = yc - yr * 0.5 + rnd(s + 3) * yr;
-          pos[j * 3] = x; pos[j * 3 + 1] = y; pos[j * 3 + 2] = z;
-          seed[j] = rnd(s + 4);
-          scl[j] = 0.5 + rnd(s + 5) * 1.0;
-          wrap[j * 4] = -halfW; wrap[j * 4 + 1] = halfW * 2;
-          wrap[j * 4 + 2] = yc - yr * 0.5; wrap[j * 4 + 3] = yr;
+    /* ================================================================== */
+    /*  Punggung gunung (3 lapis) + pantulannya                            */
+    /* ================================================================== */
+    function makeRidge(z, baseAng, ampAng, seed, topHex, baseHex) {
+      const r = rng(seed);
+      const p1 = r() * 6.28;
+      const p2 = r() * 6.28;
+      const p3 = r() * 6.28;
+      const az = Math.abs(z);
+      const W = az * 1.75;
+      const N = 220;
+      const sunU = sunDir.x / -sunDir.z;
+      const pos = new Float32Array((N + 1) * 2 * 3);
+      const shade = new Float32Array((N + 1) * 2);
+      const idx = [];
+      for (let i = 0; i <= N; i++) {
+        const x = -W + (2 * W) * i / N;
+        const u = x / az;
+        const n = (Math.sin(u * 3.1 + p1) * 0.5 + 0.5) * 0.50 +
+                  (Math.sin(u * 7.3 + p2) * 0.5 + 0.5) * 0.32 +
+                  (Math.sin(u * 17.9 + p3) * 0.5 + 0.5) * 0.18;
+        const valley = 0.2 + 0.8 * smooth01(Math.abs(u - sunU) / 0.5);   // lembah di depan matahari
+        const h = (baseAng + ampAng * Math.pow(n, 1.6) * valley) * az;
+        const b = i * 2;
+        pos[b * 3] = x; pos[b * 3 + 1] = 0; pos[b * 3 + 2] = z;
+        pos[(b + 1) * 3] = x; pos[(b + 1) * 3 + 1] = h; pos[(b + 1) * 3 + 2] = z;
+        shade[b] = 0;
+        shade[b + 1] = 1;
+        if (i < N) {
+          const a0 = b, b0 = b + 1, c0 = b + 2, d0 = b + 3;
+          idx.push(a0, c0, b0, b0, c0, d0);
         }
-        m.geo.attributes.position.needsUpdate = true;
-        m.geo.attributes.aSeed.needsUpdate = true;
-        m.geo.attributes.aScale.needsUpdate = true;
-        m.geo.attributes.aWrap.needsUpdate = true;
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      g.setAttribute('aShade', new THREE.BufferAttribute(shade, 1));
+      g.setIndex(idx);
+      geos.push(g);
+      const m = new THREE.ShaderMaterial({
+        uniforms: Object.assign({}, SH, { uTop: { value: hex3(topHex) }, uBase: { value: hex3(baseHex) } }),
+        vertexShader: MOUNT_VS,
+        fragmentShader: MOUNT_FS,
+        side: THREE.DoubleSide
       });
+      materials.push(m);
+      const a = new THREE.Mesh(g, m);
+      a.frustumCulled = false;
+      world.add(a);
+      const b2 = new THREE.Mesh(g, m);
+      b2.frustumCulled = false;
+      mirror.add(b2);
     }
-    buildMotes();
+    makeRidge(-190, 0.012, 0.20, 11, 0x9a6f95, 0xe9a181);
+    makeRidge(-150, 0.012, 0.16, 23, 0x7d5a85, 0xd98f7b);
+    makeRidge(-115, 0.010, 0.15, 37, 0x5a4574, 0xc87f7a);
 
-    /* ---- Ukuran & kualitas ---- */
-    let vw = 0, vh = 0, baseFov = C.fov, fovKick = 0, curAspect = 0;
-    let scrollY = window.pageYOffset || 0;
+    /* ================================================================== */
+    /*  Danau                                                              */
+    /* ================================================================== */
+    const waterGeo = new THREE.PlaneGeometry(1400, 1400, 1, 1);
+    waterGeo.rotateX(-Math.PI / 2);
+    geos.push(waterGeo);
+    const waterMat = new THREE.ShaderMaterial({
+      uniforms: Object.assign({}, SH, { uDeep: { value: hex3(0x1e1c40) } }),
+      vertexShader: WATER_VS,
+      fragmentShader: WATER_FS,
+      transparent: true,
+      depthWrite: false
+    });
+    materials.push(waterMat);
+    const water = new THREE.Mesh(waterGeo, waterMat);
+    water.frustumCulled = false;
+    water.renderOrder = 5;
+    scene.add(water);
+
+    /* ================================================================== */
+    /*  Pulau depan                                                        */
+    /* ================================================================== */
+    const islandGeo = new THREE.CylinderGeometry(1, 1.06, 1.9, 40, 1);
+    geos.push(islandGeo);
+    const islandMat = makeSolid(0x1a2e24, { rim: 0.25 }, false);
+    const island = new THREE.Mesh(islandGeo, islandMat);
+    island.scale.set(40, 1, 15);
+    island.position.set(0, 0.3 - 0.95, 10);
+    world.add(island);
+
+    /* ================================================================== */
+    /*  Jalan batu + tepi                                                  */
+    /* ================================================================== */
+    const stonePair = pair(0x4a4655, { rim: 0.5 });
+    const curbPair = pair(0x3a3646, { rim: 0.6 });
+    addMeshBoth(new THREE.BoxGeometry(5.6, 0.35, 134), stonePair, 0, 0.175, -45);
+    addMeshBoth(new THREE.BoxGeometry(0.34, 0.3, 134), curbPair, -2.63, 0.5, -45);
+    addMeshBoth(new THREE.BoxGeometry(0.34, 0.3, 134), curbPair, 2.63, 0.5, -45);
+
+    const pathGeo = new THREE.PlaneGeometry(5.6, 134, 1, 1);
+    pathGeo.rotateX(-Math.PI / 2);
+    geos.push(pathGeo);
+    const pathMat = new THREE.ShaderMaterial({
+      uniforms: Object.assign({}, SH, {
+        uStoneA: { value: hex3(0x5a5568) },
+        uStoneB: { value: hex3(0x7a7184) }
+      }),
+      vertexShader: PATH_VS,
+      fragmentShader: PATH_FS,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -4
+    });
+    materials.push(pathMat);
+    const pathMesh = new THREE.Mesh(pathGeo, pathMat);
+    pathMesh.position.set(0, 0.362, -45);
+    world.add(pathMesh);
+
+    /* ================================================================== */
+    /*  Gerbang Torii (4 buah) — dengan pantulan                           */
+    /* ================================================================== */
+    const gateRed = pair(0xc9361f, { rim: 0.8 });
+    const gateDark = pair(0x1d1417, { rim: 1.0 });
+    const gateParts = [
+      part(new THREE.CylinderGeometry(0.34, 0.42, 8.0, 12), gateRed, [{ p: [-3.6, 4.0, 0] }, { p: [3.6, 4.0, 0] }]),
+      part(new THREE.CylinderGeometry(0.52, 0.58, 0.9, 12), gateDark, [{ p: [-3.6, 0.45, 0] }, { p: [3.6, 0.45, 0] }]),
+      part(new THREE.BoxGeometry(8.7, 0.34, 0.42), gateRed, [{ p: [0, 6.3, 0] }]),
+      part(new THREE.BoxGeometry(0.5, 1.5, 0.38), gateRed, [{ p: [0, 7.2, 0] }]),
+      part(new THREE.BoxGeometry(10.4, 0.3, 0.72), gateDark, [{ p: [0, 8.15, 0] }]),
+      part(new THREE.BoxGeometry(12.2, 0.46, 1.0), gateDark, [{ p: [0, 8.53, 0] }]),
+      part(new THREE.BoxGeometry(2.4, 0.46, 1.0), gateDark, [
+        { p: [-6.55, 8.78, 0], r: [0, 0, -0.17] },
+        { p: [6.55, 8.78, 0], r: [0, 0, 0.17] }
+      ])
+    ];
+    const gateZ = [-24, -42, -62, -84];
+    const gateScale = [1.0, 1.08, 1.18, 1.3];
+    const gatePl = gateZ.map((z, i) => ({ p: [0, 0, z], r: [0, 0, 0], s: [gateScale[i], gateScale[i], gateScale[i]] }));
+    buildInstanced(gateParts, gatePl, world, false);
+    buildInstanced(gateParts, gatePl, mirror, true);
+
+    /* ================================================================== */
+    /*  Lentera batu — dengan pantulan                                     */
+    /* ================================================================== */
+    const lanternStone = pair(0x5a566a, { rim: 0.9 });
+    const lanternLight = pair(0x000000, { emissive: 0xffa24d, rim: 0.0 });
+    const roofGeo = new THREE.ConeGeometry(0.74, 0.42, 4);
+    const lanternParts = [
+      part(new THREE.CylinderGeometry(0.26, 0.34, 0.32, 8), lanternStone, [{ p: [0, 0.16, 0] }]),
+      part(new THREE.CylinderGeometry(0.12, 0.14, 0.8, 8), lanternStone, [{ p: [0, 0.72, 0] }]),
+      part(new THREE.BoxGeometry(0.78, 0.1, 0.78), lanternStone, [{ p: [0, 1.17, 0] }]),
+      part(new THREE.BoxGeometry(0.44, 0.44, 0.44), lanternLight, [{ p: [0, 1.44, 0] }]),
+      part(roofGeo, lanternStone, [{ p: [0, 1.87, 0], r: [0, Math.PI / 4, 0] }]),
+      part(new THREE.SphereGeometry(0.09, 8, 6), lanternStone, [{ p: [0, 2.14, 0] }])
+    ];
+    const lanternPl = [];
+    const glowPositions = [];
+    for (let z = 12; z >= -108; z -= 8) {
+      lanternPl.push({ p: [-1.85, 0.36, z], r: [0, 0, 0], s: [1.1, 1.1, 1.1] });
+      lanternPl.push({ p: [1.85, 0.36, z], r: [0, 0, 0], s: [1.1, 1.1, 1.1] });
+      glowPositions.push([-1.85, 0.36 + 1.44 * 1.1, z]);
+      glowPositions.push([1.85, 0.36 + 1.44 * 1.1, z]);
+    }
+    buildInstanced(lanternParts, lanternPl, world, false);
+    buildInstanced(lanternParts, lanternPl, mirror, true);
+
+    /* ================================================================== */
+    /*  Pohon cemara di pulau depan                                        */
+    /* ================================================================== */
+    const treeLeaf = pair(0x122219, { rim: 1.1 });
+    const treeTrunk = pair(0x2a1a16, { rim: 0.4 });
+    const treeParts = [
+      part(new THREE.CylinderGeometry(0.28, 0.36, 2.2, 7), treeTrunk, [{ p: [0, 1.1, 0] }]),
+      part(new THREE.ConeGeometry(2.3, 3.4, 8), treeLeaf, [{ p: [0, 3.4, 0] }]),
+      part(new THREE.ConeGeometry(1.8, 3.0, 8), treeLeaf, [{ p: [0, 5.4, 0] }]),
+      part(new THREE.ConeGeometry(1.25, 2.6, 8), treeLeaf, [{ p: [0, 7.2, 0] }])
+    ];
+    const treePl = [];
+    (function () {
+      const r = rng(77);
+      let guard = 0;
+      while (treePl.length < 18 && guard < 400) {
+        guard++;
+        const side = r() < 0.5 ? -1 : 1;
+        const x = side * (7 + r() * 23);
+        const z = -2 + r() * 24;
+        const ex = x / 40;
+        const ez = (z - 10) / 15;
+        if (ex * ex + ez * ez > 0.78) continue;
+        const s = 0.8 + r() * 0.9;
+        treePl.push({ p: [x, 0.3, z], r: [0, r() * 6.28, 0], s: [s, s * (0.9 + r() * 0.3), s] });
+      }
+    })();
+    buildInstanced(treeParts, treePl, world, false);
+
+    /* ================================================================== */
+    /*  Rumput (instanced, bergoyang di vertex shader)                     */
+    /* ================================================================== */
+    const grassCount = mobile ? Q.grassMobile : Q.grassDesktop;
+    const grassGeo = new THREE.InstancedBufferGeometry();
+    grassGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([
+      -0.5, 0.0, 0.0,
+      0.5, 0.0, 0.0,
+      -0.38, 0.5, 0.0,
+      0.38, 0.5, 0.0,
+      0.0, 1.0, 0.0
+    ]), 3));
+    grassGeo.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4]);
+    (function () {
+      const r = rng(2026);
+      const off = new Float32Array(grassCount * 3);
+      const prm = new Float32Array(grassCount * 3);
+      let n = 0;
+      let guard = 0;
+      while (n < grassCount && guard < grassCount * 8) {
+        guard++;
+        let x, z;
+        if (r() < 0.55) {
+          x = (r() * 2 - 1) * 14;
+          z = 2 + r() * 22;
+        } else {
+          x = (r() * 2 - 1) * 36;
+          z = -4 + r() * 28;
+        }
+        const ex = x / 40;
+        const ez = (z - 10) / 15;
+        if (ex * ex + ez * ez > 0.92) continue;
+        if (Math.abs(x) < 3.0) continue;
+        off[n * 3] = x;
+        off[n * 3 + 1] = 0.3;
+        off[n * 3 + 2] = z;
+        prm[n * 3] = 0.45 + r() * r() * 1.2;
+        prm[n * 3 + 1] = r() * 6.28;
+        prm[n * 3 + 2] = r() * 6.28;
+        n++;
+      }
+      grassGeo.setAttribute('aOffset', new THREE.InstancedBufferAttribute(off, 3));
+      grassGeo.setAttribute('aParams', new THREE.InstancedBufferAttribute(prm, 3));
+      grassGeo.instanceCount = n;
+    })();
+    geos.push(grassGeo);
+    const grassMat = new THREE.ShaderMaterial({
+      uniforms: Object.assign({}, SH, {
+        uWind: { value: CONFIG.wind },
+        uBase: { value: hex3(0x0d2418) },
+        uTip: { value: hex3(0x4e7b3c) }
+      }),
+      vertexShader: GRASS_VS,
+      fragmentShader: GRASS_FS,
+      side: THREE.DoubleSide
+    });
+    materials.push(grassMat);
+    const grass = new THREE.Mesh(grassGeo, grassMat);
+    grass.frustumCulled = false;
+    world.add(grass);
+
+    /* ================================================================== */
+    /*  Partikel: halo lentera, kunang-kunang, kelopak sakura              */
+    /* ================================================================== */
+    const ptsList = [];
+    function makePoints(count, gen, seedVal) {
+      const r = rng(seedVal);
+      const pos = new Float32Array(count * 3);
+      const seed = new Float32Array(count * 4);
+      for (let i = 0; i < count; i++) {
+        const p = gen(i, r);
+        pos[i * 3] = p[0]; pos[i * 3 + 1] = p[1]; pos[i * 3 + 2] = p[2];
+        seed[i * 4] = r() * 6.28;
+        seed[i * 4 + 1] = 0.6 + r() * 0.9;
+        seed[i * 4 + 2] = 0.6 + r() * 0.8;
+        seed[i * 4 + 3] = r();
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 4));
+      geos.push(g);
+      return g;
+    }
+    function addPoints(geo, o, order) {
+      const u = Object.assign({}, SH, {
+        uScale: uScale,
+        uSize: { value: o.size },
+        uDrift: { value: o.drift || 0 },
+        uFall: { value: o.fall || 0 },
+        uWrapH: { value: o.wrapH || 10 },
+        uBaseY: { value: o.baseY || 0 },
+        uTwinkle: { value: o.twinkle || 0 },
+        uColor: { value: hex3(o.color) },
+        uOpacity: { value: o.opacity },
+        uSharp: { value: o.sharp || 2 }
+      });
+      const m = new THREE.ShaderMaterial({
+        uniforms: u,
+        vertexShader: PTS_VS,
+        fragmentShader: PTS_FS,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+      materials.push(m);
+      const pts = new THREE.Points(geo, m);
+      pts.frustumCulled = false;
+      pts.renderOrder = order;
+      scene.add(pts);
+      ptsList.push({ mat: m, base: o.opacity, pts: pts });
+    }
+
+    // halo lentera
+    addPoints(makePoints(glowPositions.length, (i) => glowPositions[i], 5), {
+      size: 2.8, drift: 0, twinkle: 0.25, color: 0xffa65c, opacity: 0.85, sharp: 2.2
+    }, 6);
+
+    // kunang-kunang
+    const nFly = mobile ? Q.firefliesMobile : Q.firefliesDesktop;
+    addPoints(makePoints(nFly, (i, r) => [(r() * 2 - 1) * 16, 0.5 + r() * 4.5, 18 - r() * 88], 9), {
+      size: 0.16, drift: 1.2, twinkle: 0.85, color: 0xffd98a, opacity: 0.95, sharp: 2.0
+    }, 7);
+
+    // kelopak sakura
+    const nPet = mobile ? Q.petalsMobile : Q.petalsDesktop;
+    addPoints(makePoints(nPet, (i, r) => [(r() * 2 - 1) * 18, 0.4 + r() * 9, 18 - r() * 80], 13), {
+      size: 0.14, drift: 0.8, fall: 0.35, wrapH: 9, baseY: 0.4, twinkle: 0.35, color: 0xffc8d6, opacity: 0.8, sharp: 1.4
+    }, 8);
+
+    /* ================================================================== */
+    /*  Ukuran layar, scroll, pointer                                      */
+    /* ================================================================== */
+    let vw = 0;
+    let vh = 0;
+    let baseFov = C.fovLandscape;
     let maxScroll = 1;
-    let camXEnd = 0;
-
-    function refreshMaxScroll() {
-      maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    }
-
-    function applyLayout() {
-      const aspect = Math.max(0.2, (vw || window.innerWidth) / (vh || window.innerHeight));
-      const items = computeLayout(CONFIG, aspect);
-      let trackX = 0;
-      items.forEach((it, idx) => {
-        const L = CONFIG.layers[idx];
-        if (L.track) trackX = it.focusX;
-        const obj = layerObjs.find((o) => o.cfg === L);
-        if (!obj) return;
-        obj.mesh.scale.set(it.w, it.h, 1);
-        obj.mesh.position.set(it.cx, it.cy, it.z);
-        obj.baseY = it.cy;
-      });
-      camXEnd = trackX * C.xEndFocus;
-      if (Math.abs(aspect - curAspect) > 0.001) { layoutMotes(aspect); curAspect = aspect; }
-    }
+    let scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
 
     function resize(force) {
-      refreshMaxScroll();
-      const w = canvas.clientWidth || window.innerWidth;
-      const h = canvas.clientHeight || window.innerHeight;
-      if (!w || !h) return;
-      // abaikan perubahan tinggi kecil (address bar Android) agar buffer tidak dibuat ulang
-      if (!force && w === vw && (h === vh || (isCoarse && Math.abs(h - vh) < 140))) return;
-      vw = w; vh = h;
+      const w = Math.max(1, window.innerWidth);
+      const h = Math.max(1, window.innerHeight);
+      if (!force && w === vw && h === vh) return;
+      vw = w;
+      vh = h;
       renderer.setPixelRatio(pixelRatio);
-      renderer.setSize(w, h, false);
-      U.maxPoint.value = Math.min(hwMaxPoint, 72 * pixelRatio);
-      camera.aspect = w / h;
-      // layar potret: FOV lebih lebar agar volume tetap terlihat (rumus sama dengan layout)
-      baseFov = baseFovFor(CONFIG, camera.aspect);
-      applyLayout();
+      renderer.setSize(vw, vh, false);
+      const aspect = vw / vh;
+      camera.aspect = aspect;
+      baseFov = aspect >= 1 ? C.fovLandscape : C.fovLandscape + (1 - aspect) * C.fovPortraitExtra;
+      camera.fov = baseFov;
+      camera.updateProjectionMatrix();
+      updateScrollMax();
+    }
+    function updateScrollMax() {
+      maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    }
+    function onScroll() {
+      scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
     }
 
-    /* ---- Input: kursor & sentuhan ---- */
-    const input = { tx: 0, ty: 0, x: 0, y: 0 };
-    const setTarget = (cx, cy) => {
-      input.tx = clamp((cx / Math.max(1, window.innerWidth)) * 2 - 1, -1, 1);
-      input.ty = clamp((cy / Math.max(1, window.innerHeight)) * 2 - 1, -1, 1);
-    };
-    const resetTarget = () => { input.tx = 0; input.ty = 0; };
-
-    const listeners = [];
-    const on = (target, type, fn, opts) => { target.addEventListener(type, fn, opts); listeners.push([target, type, fn, opts]); };
-    const hero = document.getElementById('profil');
-    let heroVisible = !('IntersectionObserver' in window) || !hero;
-    let heroObserver = null;
-    let userPaused = false;
-    if ('IntersectionObserver' in window && hero) {
-      heroObserver = new IntersectionObserver(([entry]) => {
-        heroVisible = entry.isIntersecting && entry.intersectionRatio > 0;
-        if (heroVisible) {
-          if (started && !document.hidden) start();
-        } else {
-          stop();
-        }
-      }, { threshold: 0 });
-      heroObserver.observe(hero);
-    }
-
-    on(window, 'pointermove', (e) => { if (e.pointerType !== 'touch') setTarget(e.clientX, e.clientY); }, { passive: true });
-    on(window, 'touchstart', (e) => { const t = e.touches[0]; if (t) setTarget(t.clientX, t.clientY); }, { passive: true });
-    on(window, 'touchmove', (e) => { const t = e.touches[0]; if (t) setTarget(t.clientX, t.clientY); }, { passive: true });
-    on(window, 'touchend', resetTarget, { passive: true });
-    on(window, 'touchcancel', resetTarget, { passive: true });
-    on(document.documentElement, 'mouseleave', resetTarget);
-    on(window, 'scroll', () => { scrollY = window.pageYOffset || 0; }, { passive: true });
-
-    let rzRaf = 0;
-    on(window, 'resize', () => {
-      if (rzRaf) return;
-      rzRaf = requestAnimationFrame(() => { rzRaf = 0; resize(false); });
-    });
-    on(window, 'load', () => resize(false));
-
+    on(window, 'resize', () => resize(false), { passive: true });
+    on(window, 'scroll', onScroll, { passive: true });
     let ro = null;
-    if ('ResizeObserver' in window) {
-      let roRaf = 0;
-      ro = new ResizeObserver(() => {
-        if (roRaf) return;
-        roRaf = requestAnimationFrame(() => { roRaf = 0; refreshMaxScroll(); });
-      });
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => updateScrollMax());
       ro.observe(document.body);
+      ro.observe(document.documentElement);
     }
 
-    if (reduceMq) {
-      const onReduce = (e) => { reduceMotion = e.matches; };
-      try { reduceMq.addEventListener('change', onReduce); } catch (e) { reduceMq.addListener(onReduce); }
+    // pointer: mouse, sentuhan, dan kemiringan HP
+    const inp = { px: 0, py: 0, active: false, ox: 0, oy: 0, hasOrient: false };
+    on(window, 'mousemove', (e) => {
+      inp.px = (e.clientX / window.innerWidth) * 2 - 1;
+      inp.py = (e.clientY / window.innerHeight) * 2 - 1;
+      inp.active = true;
+    }, { passive: true });
+    on(document, 'mouseleave', () => { inp.active = false; });
+    function onTouch(e) {
+      const t = e.touches && e.touches[0];
+      if (!t) return;
+      inp.px = (t.clientX / window.innerWidth) * 2 - 1;
+      inp.py = ((t.clientY / window.innerHeight) * 2 - 1) * 0.3;
+      inp.active = true;
     }
+    on(window, 'touchstart', onTouch, { passive: true });
+    on(window, 'touchmove', onTouch, { passive: true });
+    on(window, 'touchend', () => { inp.active = false; }, { passive: true });
+    on(window, 'touchcancel', () => { inp.active = false; }, { passive: true });
+
+    let o0 = null;
+    function onOrient(e) {
+      if (e.gamma == null || e.beta == null) return;
+      if (!o0) o0 = { g: e.gamma, b: e.beta };
+      o0.g += (e.gamma - o0.g) * 0.004;   // kalibrasi pelan: pusat otomatis menyesuaikan
+      o0.b += (e.beta - o0.b) * 0.004;
+      inp.ox = clamp((e.gamma - o0.g) / PT.tiltRange, -1, 1);
+      inp.oy = clamp((e.beta - o0.b) / PT.tiltRange, -1, 1);
+      inp.hasOrient = true;
+    }
+    const DOE = window.DeviceOrientationEvent;
+    if (DOE && isCoarse) {
+      if (typeof DOE.requestPermission === 'function') {
+        on(window, 'touchend', function askOrient() {
+          try {
+            DOE.requestPermission().then((s) => {
+              if (s === 'granted') on(window, 'deviceorientation', onOrient, { passive: true });
+            }).catch(() => {});
+          } catch (err) { /* abaikan */ }
+        }, { once: true, passive: true });
+      } else {
+        on(window, 'deviceorientation', onOrient, { passive: true });
+      }
+    }
+
+    /* ================================================================== */
+    /*  Loop                                                               */
+    /* ================================================================== */
+    let rafId = 0;
+    let lastT = 0;
+    let time = 0;
+    let introT = 0;
+    let started = false;
+    let disposed = false;
+    let userPaused = false;
+    let frames = 0;
+    let emaDt = 1 / 60;
+    let firstDone = false;
 
     resize(true);
-
-    /* ---- Loop ---- */
-    let rafId = 0, lastT = 0, time = 0, frames = 0, emaDt = 1 / 60, disposed = false;
-    let sp = clamp(scrollY / maxScroll, 0, 1);      // progres scroll yang sudah di-lerp
-    let readyAt = -1;                                // detik 'time' saat aset siap
-    let started = false;
-    const introOn = () => CONFIG.introSeconds > 0 && !reduceMotion;
+    let sp = clamp(scrollY / maxScroll, 0, 1);
+    const spV = { v: 0 };
+    const ixS = { v: 0 };
+    const iyS = { v: 0 };
+    let ix = 0;
+    let iy = 0;
+    let rx = 0;
+    let ry = 0;
+    let fovKick = 0;
 
     function pathAt(p) {
       return {
-        x: camXEnd * Math.pow(p, C.xCurve),
+        x: Math.sin(p * 3.4) * C.swayX * Math.sin(p * Math.PI),
         y: C.height + C.yRise * p,
-        z: lerp(C.zStart, C.zEnd, p),
-        horizon: lerp(C.horizonStart, C.horizonEnd, p)
+        z: lerp(C.zStart, C.zEnd, p)
       };
     }
 
-    function frame(now) {
-      rafId = requestAnimationFrame(frame);
+    function tick(dt) {
+      time += dt * (reduceMotion ? 0.3 : 1);
+      SH.uTime.value = time;
+      const motionK = reduceMotion ? 0.4 : 1;
+      const pk = reduceMotion ? 0.35 : 1;
+
+      /* scroll -> progres 0..1, diluncurkan dengan damping kritis */
+      const target = clamp(scrollY / maxScroll, 0, 1);
+      sp = smoothDamp(sp, target, spV, C.scrollSmoothTime, dt);
+      sp = clamp(sp, 0, 1);
+      if (Math.abs(sp - target) < 0.00002 && Math.abs(spV.v) < 0.0002) { sp = target; spV.v = 0; }
+
+      /* intro */
+      let introE = 1;
+      if (CONFIG.introSeconds > 0 && !reduceMotion) {
+        introT += dt;
+        const k = clamp(introT / CONFIG.introSeconds, 0, 1);
+        introE = 1 - Math.pow(1 - k, 3);
+      }
+
+      /* pointer: tahap 1 (posisi) lalu tahap 2 (rotasi menyusul lebih lambat) */
+      let tx = 0;
+      let ty = 0;
+      if (inp.active) { tx = inp.px; ty = inp.py; }
+      else if (inp.hasOrient) { tx = inp.ox; ty = inp.oy; }
+      ix = smoothDamp(ix, tx, ixS, PT.smoothTime, dt);
+      iy = smoothDamp(iy, ty, iyS, PT.smoothTime, dt);
+      const lag = 1 - Math.exp(-dt * PT.rotLag);
+      rx += (ix - rx) * lag;
+      ry += (iy - ry) * lag;
+
+      /* kamera menyusuri kedalaman */
+      const path = pathAt(sp);
+      const dolly = (1 - introE) * CONFIG.introDolly;
+      camera.position.set(
+        path.x + ix * PT.shift * pk + Math.sin(time * 0.13) * PT.breath,
+        path.y - iy * PT.shift * 0.55 * pk + Math.sin(time * 0.17) * PT.breath * 0.6,
+        path.z + dolly
+      );
+      camera.rotation.set(
+        C.pitch - ry * PT.pitch * pk,
+        -rx * PT.yaw * pk,
+        -rx * PT.roll * pk
+      );
+
+      /* sensasi kecepatan: FOV melebar saat scroll cepat */
+      const velZ = Math.abs(spV.v) * (C.zStart - C.zEnd);
+      const kickTarget = (reduceMotion || !C.fovKick) ? 0 : Math.min(velZ * C.fovKick, C.fovKickMax);
+      fovKick += (kickTarget - fovKick) * (1 - Math.exp(-dt * 5));
+      const fov = baseFov + fovKick;
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+      uScale.value = (vh * pixelRatio * 0.5) / Math.tan((fov * Math.PI / 180) * 0.5);
+
+      /* langit & danau mengikuti kamera (tampak tak berujung) */
+      sky.position.copy(camera.position);
+      water.position.set(camera.position.x, 0, camera.position.z);
+
+      grassMat.uniforms.uWind.value = CONFIG.wind * motionK;
+
+      /* partikel muncul pelan saat intro */
+      const fade = smooth01((introE - 0.3) / 0.7);
+      for (let i = 0; i < ptsList.length; i++) {
+        ptsList[i].mat.uniforms.uOpacity.value = ptsList[i].base * fade;
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    function onFirstFrame() {
+      if (firstDone) return;
+      firstDone = true;
+      document.documentElement.classList.remove('scene3d-loading');
+      document.documentElement.classList.add('scene3d-ready');
+      canvas.style.transition = 'opacity ' + CONFIG.fadeInMs + 'ms ease';
+      requestAnimationFrame(() => { canvas.style.opacity = '1'; });
+      if (loader) requestAnimationFrame(() => loader.classList.add('is-ready'));
+      try { window.dispatchEvent(new CustomEvent('scene3d:ready')); } catch (e) { /* abaikan */ }
+      resolveReady(true);
+    }
+
+    function loop(now) {
+      rafId = requestAnimationFrame(loop);
       let dt = (now - lastT) / 1000;
       lastT = now;
       if (!(dt > 0)) return;
       const rawDt = Math.min(dt, 0.25);
       dt = Math.min(dt, 0.05);
 
-      /* kualitas adaptif: turunkan DPR (min 1) bila perangkat lambat */
+      /* kualitas adaptif: turunkan DPR bila perangkat lambat */
       frames++;
       if (frames > 40) {
         emaDt += (rawDt - emaDt) * 0.06;
-        if (frames % 90 === 0 && emaDt > 0.027 && pixelRatio > 1.01) {
-          pixelRatio = Math.max(1, pixelRatio - 0.25);
+        if (frames % 90 === 0 && emaDt > 0.027 && pixelRatio > CONFIG.minPixelRatio + 0.01) {
+          pixelRatio = Math.max(CONFIG.minPixelRatio, pixelRatio - 0.25);
           resize(true);
           emaDt = 1 / 60;
         }
       }
-
-      /* waktu animasi */
-      time += dt * (reduceMotion ? 0.25 : 1);
-      U.time.value = time;
-      const motionK = reduceMotion ? 0.4 : 1;
-
-      /* progres scroll -> lerp mulus (eksponensial, bebas-frame-rate) */
-      const progress = clamp(scrollY / maxScroll, 0, 1);
-      const prevSp = sp;
-      sp += (progress - sp) * (1 - Math.exp(-dt * C.scrollSmoothing));
-      if (Math.abs(progress - sp) < 0.00005) sp = progress;
-
-      /* intro: kamera meluncur masuk + layer muncul berurutan */
-      let introE = 1;
-      if (readyAt >= 0 && introOn()) {
-        const k = clamp((time - readyAt) / CONFIG.introSeconds, 0, 1);
-        introE = 1 - Math.pow(1 - k, 3);
-      }
-
-      /* kamera maju menembus kedalaman ruang 3D */
-      const path = pathAt(sp);
-      const dolly = (1 - introE) * CONFIG.introDolly;
-      const pk = reduceMotion ? 0.35 : 1;
-      const ik = 1 - Math.exp(-dt * CONFIG.pointer.smoothing);
-      input.x += (input.tx - input.x) * ik;
-      input.y += (input.ty - input.y) * ik;
-      const PT = CONFIG.pointer;
-
-      camera.position.z = path.z + dolly;
-      camera.position.x = path.x + input.x * PT.shift * pk + Math.sin(time * 0.11) * PT.breath;
-      camera.position.y = path.y - input.y * PT.shift * 0.7 * pk + Math.cos(time * 0.09) * PT.breath * 0.6;
-      camera.rotation.y = -input.x * PT.yaw * pk;
-      camera.rotation.x = -input.y * PT.pitch * pk;
-
-      /* sensasi kecepatan: FOV melebar sedikit saat scroll cepat */
-      const velZ = Math.abs((sp - prevSp) * (C.zStart - C.zEnd)) / dt;
-      const kickTarget = (reduceMotion || !C.fovKick) ? 0 : Math.min(velZ * C.fovKick, C.fovKickMax);
-      fovKick += (kickTarget - fovKick) * (1 - Math.exp(-dt * 5));
-      const fov = baseFov + fovKick;
-      camera.fov = fov;
-      // lens-shift: garis horizon di layar bergeser (tanpa memiringkan kamera => tanpa distorsi keystone)
-      camera.setViewOffset(vw, vh, 0, -(path.horizon - 0.5) * vh, vw, vh);
-      seaMat.uniforms.uHorizon.value = path.horizon;
-      U.scale.value = (vh * pixelRatio * 0.5) / Math.tan(THREE.MathUtils.degToRad(fov) * 0.5);
-
-      /* layer: pudar saat kamera mendekat, lewati yang sudah di belakang kamera */
-      const camZ = camera.position.z;
-      for (let i = 0; i < layerObjs.length; i++) {
-        const o = layerObjs[i];
-        const L = o.cfg;
-        const dist = camZ - L.z;
-        let op = 1;
-        if (L.fadeNear !== false) {
-          op = smooth01((dist - C.fadeNear.end) / (C.fadeNear.start - C.fadeNear.end));
-        } else if (dist <= 0.5) op = 0;
-        // muncul berurutan dari jauh ke dekat saat intro
-        const stagger = i / Math.max(1, layerObjs.length);
-        op *= smooth01((introE - stagger * 0.45) / 0.55);
-        o.mat.uniforms.uOpacity.value = op;
-        o.mesh.visible = op > 0.003;
-        if (!o.mesh.visible) continue;
-        const u = o.mat.uniforms;
-        u.uWave.value = L.wave ? CONFIG.wave.amount * motionK : 0;
-        u.uGrass.value = L.grass ? CONFIG.grass.amount * motionK : 0;
-        u.uSky.value = L.sky ? motionK : 0;
-        u.uSparkle.value = L.wave ? CONFIG.sparkle * motionK : 0;
-        if (L.wave) o.mesh.position.y = o.baseY + Math.sin(time * 0.6) * 0.06 * motionK;   // laut naik-turun halus
-      }
-
-      /* partikel: pudar mengikuti intro */
-      for (let i = 0; i < motes.length; i++) {
-        motes[i].mat.uniforms.uOpacity.value = PC.opacity * smooth01((introE - 0.35) / 0.65);
-        motes[i].points.visible = introE > 0.36;
-      }
-
-      renderer.render(scene, camera);
+      tick(dt);
     }
 
     function start() {
-      if (rafId || disposed || userPaused || document.hidden || !heroVisible) return;
+      if (rafId || disposed || userPaused || document.hidden) return;
       lastT = performance.now();
-      rafId = requestAnimationFrame(frame);
+      rafId = requestAnimationFrame(loop);
     }
     function stop() {
       if (rafId) cancelAnimationFrame(rafId);
       rafId = 0;
     }
 
-    on(document, 'visibilitychange', () => { if (document.hidden) stop(); else if (started) start(); });
+    on(document, 'visibilitychange', () => {
+      if (document.hidden) stop();
+      else if (started) start();
+    });
     on(canvas, 'webglcontextlost', (e) => { e.preventDefault(); stop(); });
     on(canvas, 'webglcontextrestored', () => { resize(true); if (started) start(); });
 
-    /* ---- Muat aset -> proses -> mulai ---- */
-    let resolveReady;
-    const readyPromise = new Promise((r) => { resolveReady = r; });
+    /* ---- Frame pertama (sinkron) lalu mulai loop ---- */
+    try {
+      tick(1 / 60);
+    } catch (err) {
+      showLoaderError('Render gagal: ' + (err && err.message));
+      resolveReady(false);
+      exposeStub();
+      return;
+    }
+    started = true;
+    onFirstFrame();
+    start();
 
-    (async function loadAll() {
-      let successfulCount = 0;
-
-      await Promise.all(CONFIG.layers.map(async (L) => {
-        let img;
-        try {
-          img = await loadImage(L.url);
-        } catch (err) {
-          console.error('[scene3d]', err.message);
-          return;
-        }
-        if (!img || disposed) return;
-
-        await nextTick();                                   // beri napas ke main thread di antara layer
-        L.imgAspect = img.naturalWidth / img.naturalHeight;
-        const built = buildTexture(img, L);
-        const obj = createLayerMesh(L, built.tex, built.shaderKey, built.w, built.h);
-        disposables.push(built.tex);
-        if (L.sky) obj.mat.uniforms.uSky.value = 1;
-        successfulCount++;
-
-        // Jangan tunggu seluruh Promise.all: layer yang berhasil dapat langsung tampil
-        // meski satu atau beberapa path aset gagal atau masih dimuat.
-        if (successfulCount === 1) {
-          applyLayout();
-          canvas.style.transition = 'opacity ' + CONFIG.fadeInMs + 'ms ease';
-          requestAnimationFrame(() => { canvas.style.opacity = '1'; });
-        }
-      }));
-
-      if (disposed) return;
-      if (successfulCount === 0) {
-        console.error('[scene3d] Tidak ada tekstur berhasil dimuat. Periksa seluruh path aset di CONFIG.layers.');
-        const loader = document.getElementById('sceneLoader');
-        if (loader) {
-          loader.querySelector('.scene-loader-text').textContent = 'Gagal memuat latar 3D';
-          loader.classList.add('is-error');
-          setTimeout(() => loader.classList.add('is-ready'), 1200);
-        }
-        resolveReady(false);
-        return;
-      }
-
-      applyLayout();
-      readyAt = time;
-      started = true;
-      document.documentElement.classList.remove('scene3d-loading');
-      document.documentElement.classList.add('scene3d-ready');
-      canvas.style.transition = 'opacity ' + CONFIG.fadeInMs + 'ms ease';
-      canvas.style.opacity = '1';
-      const loader = document.getElementById('sceneLoader');
-      if (loader) {
-        requestAnimationFrame(() => loader.classList.add('is-ready'));
-      }
-      if (!document.hidden) start();
-      try { window.dispatchEvent(new CustomEvent('scene3d:ready')); } catch (e) { /* abaikan */ }
-      resolveReady(true);
-    })();
-
+    /* ================================================================== */
+    /*  API publik                                                         */
+    /* ================================================================== */
     function dispose() {
       disposed = true;
       stop();
-      if (heroObserver) heroObserver.disconnect();
       listeners.forEach((l) => l[0].removeEventListener(l[1], l[2], l[3]));
       if (ro) ro.disconnect();
-      disposables.forEach((t) => t.dispose());
-      layerObjs.forEach((o) => o.mat.dispose());
-      motes.forEach((m) => { m.geo.dispose(); m.mat.dispose(); });
-      planeGeo.dispose(); seaGeo.dispose(); seaMat.dispose();
+      geos.forEach((g) => g.dispose());
+      materials.forEach((m) => m.dispose());
       renderer.dispose();
     }
 

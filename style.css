@@ -1005,3 +1005,29 @@ html.has-cursor body, html.has-cursor body *:not(input):not(textarea):not(select
   [data-reveal], .key-board[data-reveal] .key-wrap { opacity: 1 !important; translate: none !important; scale: none !important; }
   main { padding-top: 0; }
 }
+
+/* HERO-GLASS-START */
+/* Kartu kaca perkenalan diri: token glass identik dengan .card */
+#heroText .hero-head,
+#heroText .story {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(18px, 3.2vw, 28px);
+  border: 1px solid var(--glass-border);
+  border-radius: 28px 28px 28px 10px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  box-shadow: var(--glass-elev);
+}
+#heroText .story { margin-top: 14px; max-width: none; }
+#heroText .story:empty { display: none; }
+#heroText .story-row { max-width: 62ch; }
+#heroText .affil { padding: 0; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* teks sudah di atas kaca: matikan bayangan gelap lama agar tajam (dark & light) */
+#heroText .hero-head,
+#heroText .affil,
+#heroText .story,
+#heroText .tagline,
+#heroText .eyebrow { text-shadow: none; }
+/* HERO-GLASS-END */
