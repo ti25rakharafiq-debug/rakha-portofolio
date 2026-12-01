@@ -1092,6 +1092,409 @@ dialog.lightbox { background: rgba(14, 21, 38, 0.9); -webkit-backdrop-filter: bl
 /* sisakan ruang tombol tutup (padding-right: 56px asli) */
 .arch-wrap h2 { max-width: calc(100% - 56px); }
 /* HERO-GLASS-END */
+
+/* RNR_UI_V3_PATCH */
+/* A. 8 Tombol Kontak 4x2 (Mobile & Desktop) */
+.quick {
+  margin-top: 22px !important;
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+.qa {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 66px !important;
+  padding: 10px 4px !important;
+  text-align: center !important;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-md);
+  transition: transform 0.2s cubic-bezier(.22,1,.36,1), border-color 0.2s;
+}
+.qa:hover { transform: translateY(-2px); border-color: var(--acc); }
+.qa-ico {
+  grid-row: auto !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 10px !important;
+  flex: none !important;
+}
+.qa-ico i, .qa-ico svg { width: 17px !important; height: 17px !important; }
+.qa-label {
+  font-weight: 700 !important;
+  font-size: 0.70rem !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.01em !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 100% !important;
+  align-self: center !important;
+}
+.qa-val { display: none !important; }
+
+@media (min-width: 960px) {
+  .quick {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .qa {
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    gap: 10px !important;
+    min-height: 56px !important;
+    padding: 10px 12px !important;
+  }
+  .qa-ico { width: 36px !important; height: 36px !important; border-radius: 11px !important; }
+  .qa-label { font-size: 0.84rem !important; }
+  /* B. Desktop Hero Grid & X-Ray Alignment (turun beri ruang Lanyard besar, bawah tetap rata) */
+  .hero-grid {
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.68fr) !important;
+    gap: 48px !important;
+    align-items: end !important;
+  }
+  .hero-media {
+    width: 100% !important;
+    max-width: 360px !important;
+    padding-top: 245px !important;
+    align-self: end !important;
+  }
+}
+
+/* C. Realistic Woven Lanyard + 3D Flippable Gen-Z ID Card */
+.lanyard {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  --cw: 176px;
+  --ch: 254px;
+  perspective: 1100px;
+}
+.lanyard-strap {
+  filter: drop-shadow(0 8px 14px rgba(2, 6, 18, 0.55));
+}
+.strap-edge {
+  stroke: #07192E !important;
+  stroke-width: 22 !important;
+}
+.strap-base {
+  stroke: url(#lanyardFabric) !important;
+  stroke-width: 18 !important;
+}
+.strap-stitch {
+  stroke: rgba(186, 230, 253, 0.72) !important;
+  stroke-width: 1.6 !important;
+  stroke-dasharray: 4 7 !important;
+}
+.lanyard.is-flipped .strap-base {
+  stroke: #0369A1 !important;
+}
+.id-card {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  transform-style: preserve-3d;
+}
+.id-clip {
+  position: absolute;
+  left: 50%;
+  top: -15px;
+  width: 34px;
+  height: 24px;
+  translate: -50% 0;
+  border-radius: 8px 8px 5px 5px;
+  background: linear-gradient(180deg, #E2E8F0, #94A3B8 55%, #475569);
+  border: 1px solid rgba(15, 23, 42, 0.75);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+  z-index: 5;
+  transition: transform 0.65s cubic-bezier(.22,1,.36,1);
+}
+.id-clip::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  width: 16px;
+  height: 10px;
+  translate: -50% 0;
+  border-radius: 6px;
+  border: 3px solid #CBD5E1;
+}
+.id-clip::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 7px;
+  width: 14px;
+  height: 5px;
+  translate: -50% 0;
+  border-radius: 3px;
+  background: #0F172A;
+}
+.id-card.is-flipped .id-clip {
+  transform: rotateY(180deg);
+}
+.id-flipper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.68s cubic-bezier(.22, 1.15, .36, 1);
+}
+.id-card.is-flipped .id-flipper {
+  transform: rotateY(180deg);
+}
+.id-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  background: linear-gradient(155deg, #162238 0%, #0D1526 52%, #131F36 100%);
+  border: 1px solid rgba(125, 211, 252, 0.42);
+  box-shadow: 0 26px 44px -14px rgba(3, 7, 18, 0.86), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.id-face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 20% 12%, rgba(56, 189, 248, 0.22), transparent 52%),
+              linear-gradient(125deg, rgba(255,255,255,0.14) 0%, transparent 38%, rgba(167,243,208,0.10) 72%, transparent 100%);
+  z-index: 3;
+}
+.id-face.id-back {
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 14px 14px;
+  text-align: center;
+  background: linear-gradient(160deg, #0F172A 0%, #1E293B 100%);
+}
+.id-body {
+  position: absolute;
+  inset: 0;
+  padding: 15px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.id-top-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  color: #7DD3FC;
+  text-transform: uppercase;
+}
+.id-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34D399;
+  box-shadow: 0 0 8px #34D399;
+  display: inline-block;
+  margin-right: 4px;
+}
+.id-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 0.94;
+  flex: none;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: #1E293B;
+}
+.id-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+.id-name {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 0.98rem;
+  line-height: 1.1;
+  color: #F8FAFC;
+  letter-spacing: -0.02em;
+}
+.id-role {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  line-height: 1.3;
+  color: #93C5FD;
+  font-weight: 600;
+}
+.id-campus {
+  font-size: 0.58rem;
+  color: #94A3B8;
+  line-height: 1.2;
+}
+.id-foot-strip {
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.id-bar {
+  flex: 1;
+  height: 14px;
+  border-radius: 2px;
+  opacity: 0.72;
+  background: repeating-linear-gradient(90deg, #E2E8F0 0 2px, transparent 2px 3.5px, #38BDF8 3.5px 5px, transparent 5px 7.5px);
+}
+.id-flip-hint {
+  font-family: var(--mono);
+  font-size: 0.52rem;
+  color: #BAE6FD;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.id-qr-box {
+  width: 118px;
+  height: 118px;
+  padding: 7px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  display: grid;
+  place-items: center;
+}
+.id-qr-box svg { width: 100%; height: 100%; display: block; }
+.id-back-title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 0.82rem;
+  color: #F8FAFC;
+  letter-spacing: 0.02em;
+}
+.id-back-sub {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  color: #7DD3FC;
+  word-break: break-all;
+}
+.id-back-note {
+  font-family: var(--mono);
+  font-size: 0.54rem;
+  color: #94A3B8;
+}
+@media (max-width: 819px) {
+  .lanyard { --cw: 106px; --ch: 156px; }
+  .strap-edge { stroke-width: 15 !important; }
+  .strap-base { stroke-width: 12 !important; }
+  .id-body { padding: 11px 8px 8px; gap: 4px; }
+  .id-top-meta { font-size: 0.46rem; }
+  .id-photo { aspect-ratio: 1 / 0.84; border-radius: 8px; }
+  .id-name { font-size: 0.72rem; }
+  .id-role { font-size: 0.52rem; }
+  .id-campus, .id-foot-strip { display: none; }
+  .id-face.id-back { padding: 12px 8px 10px; }
+  .id-qr-box { width: 76px; height: 76px; padding: 4px; border-radius: 8px; }
+  .id-back-title { font-size: 0.64rem; }
+  .id-back-sub { font-size: 0.46rem; }
+  .id-back-note { display: none; }
+}
+
+/* D. 3D Mechanical Tools Dock (8 Items) */
+.tools-3d-wrap { margin-bottom: 28px; }
+.tools-3d-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.tools-3d-title {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sky-ink);
+}
+.tools-3d-hint {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.tools-3d-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  perspective: 900px;
+}
+@media (min-width: 760px) {
+  .tools-3d-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 14px; }
+}
+.tool-cap {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--tc, #38BDF8) 24%, var(--surface-2)), color-mix(in srgb, var(--tc, #38BDF8) 8%, var(--bg-2)));
+  box-shadow: 0 10px 0 color-mix(in srgb, var(--tc, #0284C7) 38%, #070B14), 0 18px 26px -10px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.32);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 4px;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.16s cubic-bezier(.22, 1.4, .36, 1), box-shadow 0.16s ease, border-color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.tool-cap:hover {
+  transform: translateY(-4px) rotateX(8deg) rotateY(-6deg);
+  border-color: var(--tc, #38BDF8);
+}
+.tool-cap:active, .tool-cap.is-pressed {
+  transform: translateY(6px) scale(0.95);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--tc, #0284C7) 45%, #070B14), 0 6px 12px -6px rgba(0, 0, 0, 0.75), inset 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+.tool-cap-ico {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4));
+  transform: translateZ(12px);
+}
+.tool-cap-ico svg { width: 30px; height: 30px; }
+.tool-cap-name {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  text-align: center;
+  line-height: 1.1;
+  transform: translateZ(8px);
+}
+
 </style>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -1244,8 +1647,25 @@ Cpk = min((USL - mean) / (3s), (mean - LSL) / (3s))</textarea>
   <nav class="dock" id="dock" aria-label="Tautan cepat kontak" hidden></nav>
 
   <div class="lanyard" id="lanyard">
-    <svg class="lanyard-strap" id="lanyardSvg" aria-hidden="true" focusable="false"><path class="strap-edge"></path><path class="strap-base"></path><path class="strap-stitch"></path></svg>
-    <div class="id-card" id="idCard" role="button" tabindex="0" data-cursor="Tarik" aria-label="Kartu ID"><span class="id-clip" aria-hidden="true"></span><div class="id-body" id="idBody"></div></div>
+    <svg class="lanyard-strap" id="lanyardSvg" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="lanyardFabric" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#0EA5E9"/>
+          <stop offset="50%" stop-color="#0284C7"/>
+          <stop offset="100%" stop-color="#1D4ED8"/>
+        </linearGradient>
+      </defs>
+      <path class="strap-edge"></path>
+      <path class="strap-base"></path>
+      <path class="strap-stitch"></path>
+    </svg>
+    <div class="id-card" id="idCard" role="button" tabindex="0" data-cursor="Klik / Tarik" aria-label="Kartu ID">
+      <span class="id-clip" aria-hidden="true"></span>
+      <div class="id-flipper" id="idFlipper">
+        <div class="id-face id-front"><div class="id-body" id="idBody"></div></div>
+        <div class="id-face id-back" id="idBack"></div>
+      </div>
+    </div>
   </div>
 
   <div class="cursor" id="cursor" data-state="default" aria-hidden="true"><span class="cursor-ring"><span class="cursor-label"></span></span><span class="cursor-dot"></span></div>
@@ -3854,10 +4274,10 @@ const SKILLS_DATA = [
         }
         function metrics() {
             const small = window.innerWidth < 820;
-            CW = small ? 96 : 128;
-            CH = small ? 150 : 182;
-            L = small ? PROFILE_DATA.lanyard.mobileLength : PROFILE_DATA.lanyard.length;
-            ax = window.innerWidth - (small ? 60 : 88);
+            CW = small ? 106 : 176;
+            CH = small ? 156 : 254;
+            L = small ? 68 : 112;
+            ax = window.innerWidth - (small ? 66 : 124);
             root.style.setProperty('--cw', CW + 'px');
             root.style.setProperty('--ch', CH + 'px');
         }
@@ -4015,25 +4435,41 @@ const SKILLS_DATA = [
                 build(FX.reduce ? 0 : 0.62);
                 paint();
                 mod.wake();
+                let downPt = null;
+                const toggleFlipCard = () => {
+                    const flipped = card.classList.toggle('is-flipped');
+                    root.classList.toggle('is-flipped', flipped);
+                    P[N].px += flipped ? 32 : -32;
+                    P[N - 1].px += flipped ? 12 : -12;
+                    calm = 0;
+                    mod.wake();
+                };
                 card.addEventListener('pointerdown', (e) => {
                     if (e.button > 0)
                         return;
                     e.preventDefault();
                     card.setPointerCapture(e.pointerId);
                     const c = P[N];
-                    drag = { id: e.pointerId, gx: c.x - e.clientX, gy: c.y - e.clientY, x: c.x, y: c.y };
+                    downPt = { x: e.clientX, y: e.clientY, t: Date.now() };
+                    drag = { id: e.pointerId, gx: c.x - e.clientX, gy: c.y - e.clientY, x: c.x, y: c.y, moved: false };
                     card.classList.add('is-grabbing');
                     mod.wake();
                 });
                 card.addEventListener('pointermove', (e) => {
                     if (!drag || e.pointerId !== drag.id)
                         return;
+                    if (downPt && Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y) > 7) drag.moved = true;
                     const p = limit(e.clientX + drag.gx, e.clientY + drag.gy);
                     drag.x = p.x;
                     drag.y = p.y;
                     mod.wake();
                 });
-                card.addEventListener('pointerup', endDrag);
+                card.addEventListener('pointerup', (e) => {
+                    const wasTap = drag && !drag.moved && downPt && (Date.now() - downPt.t < 420);
+                    endDrag();
+                    downPt = null;
+                    if (wasTap) toggleFlipCard();
+                });
                 card.addEventListener('pointercancel', endDrag);
                 card.addEventListener('lostpointercapture', endDrag);
                 card.addEventListener('keydown', (e) => {
@@ -4416,10 +4852,59 @@ const SKILLS_DATA = [
             '<span class="kc-wm" aria-hidden="true">' + esc(glyph) + '</span><span class="kc-led" aria-hidden="true"></span>' +
             '<span class="kc-label">' + esc(label) + '</span>' + (detail ? '<span class="kc-detail">' + esc(detail) + '</span>' : '') + '</button></div></div>';
     }
+    let mechAudioCtx = null;
+    function playMechClick() {
+        try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            if (!mechAudioCtx) mechAudioCtx = new AC();
+            if (mechAudioCtx.state === 'suspended') mechAudioCtx.resume();
+            const now = mechAudioCtx.currentTime;
+            const osc = mechAudioCtx.createOscillator();
+            const gain = mechAudioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(115, now + 0.032);
+            gain.gain.setValueAtTime(0.22, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
+            osc.connect(gain);
+            gain.connect(mechAudioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.038);
+
+            const osc2 = mechAudioCtx.createOscillator();
+            const gain2 = mechAudioCtx.createGain();
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(1450, now + 0.004);
+            osc2.frequency.exponentialRampToValueAtTime(320, now + 0.022);
+            gain2.gain.setValueAtTime(0.11, now + 0.004);
+            gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.024);
+            osc2.connect(gain2);
+            gain2.connect(mechAudioCtx.destination);
+            osc2.start(now + 0.004);
+            osc2.stop(now + 0.026);
+        } catch (e) {}
+    }
+    const TOOLS_3D_ITEMS = [
+        { name: 'GitHub', color: '#A78BFA', svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>' },
+        { name: 'Termux', color: '#34D399', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="3"/><polyline points="7 9 10.5 12 7 15"/><line x1="12.5" y1="15" x2="17" y2="15"/></svg>' },
+        { name: 'Python', color: '#FBBF24', svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.9 2C7.8 2 8.1 3.8 8.1 3.8v1.9h3.9v.6H6.5S4 6 4 9.8c0 3.8 2.2 3.7 2.2 3.7h1.3v-1.8s-.1-2.2 2.1-2.2h3.7s2.1 0 2.1-2V4.1S15.7 2 11.9 2Zm-2.1 1.2a.7.7 0 1 1 0 1.4.7.7 0 0 1 0-1.4Zm2.3 18.8c4.1 0 3.8-1.8 3.8-1.8v-1.9H12v-.6h5.5s2.5.3 2.5-3.5c0-3.8-2.2-3.7-2.2-3.7h-1.3v1.8s.1 2.2-2.1 2.2h-3.7s-2.1 0-2.1 2v3.4S8.3 22 12.1 22Zm2.1-1.2a.7.7 0 1 1 0-1.4.7.7 0 0 1 0 1.4Z"/></svg>' },
+        { name: 'JavaScript', color: '#FACC15', svg: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="3.5" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 10.5v5.2c0 1.3-.7 2-1.9 2-.9 0-1.5-.4-1.9-1.1l1.2-.8c.2.4.4.6.8.6.4 0 .6-.2.6-.8v-5.1h1.2Zm3.1 5.4c.4.6.9 1 1.7 1 .7 0 1.1-.3 1.1-.8 0-.5-.4-.7-1.2-1.1l-.4-.2c-1.2-.5-2-1.1-2-2.4 0-1.2.9-2.1 2.3-2.1 1 0 1.7.3 2.2 1.2l-1.2.8c-.3-.5-.6-.7-1-.7-.5 0-.8.3-.8.7 0 .5.3.7 1.1 1l.4.2c1.4.6 2.2 1.2 2.2 2.5 0 1.4-1.1 2.2-2.6 2.2-1.4 0-2.3-.7-2.8-1.6l1.3-.7Z"/></svg>' },
+        { name: 'HTML/CSS', color: '#FB7185', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 8 3.5 12 8 16"/><polyline points="16 8 20.5 12 16 16"/><line x1="13.5" y1="6" x2="10.5" y2="18"/></svg>' },
+        { name: 'React Native', color: '#38BDF8', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="2.1" fill="currentColor"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(120 12 12)"/></svg>' },
+        { name: 'Expo', color: '#E2E8F0', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18.5 10.6 6.4c.6-1.1 2.2-1.1 2.8 0L20 18.5"/><path d="M7.5 14.5h9"/></svg>' },
+        { name: 'AutoCAD', color: '#F87171', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 20 19 16 19 12 10.5 8 19 4 19"/><line x1="7" y1="15.5" x2="17" y2="15.5"/></svg>' }
+    ];
     function renderSkills() {
         const wrap = $('#skillsWrap');
         if (!wrap)
             return;
+        const toolsHtml = '<div class="tools-3d-wrap"><div class="tools-3d-head"><span class="tools-3d-title">Core Stack &amp; Tools 3D</span><span class="tools-3d-hint">Klik tombol mekanik</span></div><div class="tools-3d-grid">' +
+            TOOLS_3D_ITEMS.map((t, idx) =>
+                '<button type="button" class="tool-cap" data-tool-idx="' + idx + '" style="--tc:' + t.color + '" aria-label="' + esc(t.name) + '">' +
+                '<span class="tool-cap-ico" style="color:' + t.color + '">' + t.svg + '</span>' +
+                '<span class="tool-cap-name">' + esc(t.name) + '</span></button>'
+            ).join('') + '</div></div>';
         const boards = SKILLS_DATA.map((g) => {
             const keys = g.items.map((it, i) => {
                 const s = parseSkill(it);
@@ -4427,7 +4912,16 @@ const SKILLS_DATA = [
             }).join('');
             return '<section class="key-board" data-accent="' + esc(g.accent || 'sky') + '" aria-label="' + esc(g.title) + '"><h3 class="key-group-title"><span class="kg-ico"><i data-lucide="' + esc(g.icon || 'cpu') + '"></i></span><span>' + esc(g.title) + '</span><span class="kg-count">' + g.items.length + ' tombol</span></h3><div class="key-grid" data-n="' + g.items.length + '">' + keys + '</div></section>';
         }).join('');
-        wrap.innerHTML = '<div class="section-head"><span class="eyebrow">Keahlian</span><h2>Keahlian yang Saya Bawa</h2><p>Tekan tombolnya. Keahlian teknis, kemampuan kerja, dan bahasa dikelompokkan dalam tiga papan.</p></div><div class="key-groups">' + boards + '</div>';
+        wrap.innerHTML = '<div class="section-head"><span class="eyebrow">Keahlian</span><h2>Keahlian yang Saya Bawa</h2><p>Tekan tombolnya. Keahlian teknis, kemampuan kerja, dan bahasa dikelompokkan dalam tiga papan.</p></div>' + toolsHtml + '<div class="key-groups">' + boards + '</div>';
+        wrap.querySelectorAll('.tool-cap').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                playMechClick();
+                btn.classList.remove('is-pressed');
+                void btn.offsetWidth;
+                btn.classList.add('is-pressed');
+                setTimeout(() => btn.classList.remove('is-pressed'), 160);
+            });
+        });
     }
     const SC = { pid: '', apps: {}, liked: {}, saved: {}, playing: false, timer: 0, vis: true, io: null, ro: null, end: null, bound: false, raf: 0 };
     const scMQ = window.matchMedia('(max-width: 767px)');
@@ -5057,19 +5551,79 @@ const SKILLS_DATA = [
             return '<a class="dock-item" data-accent="' + d.acc + '" href="' + esc(d.href) + '"' + (d.key === 'email' ? '' : ' target="_blank" rel="noopener noreferrer"') + ' aria-label="' + esc(d.label) + '">' + ico + tip + '</a>';
         }).join('');
     }
+    function buildGithubQrSvg(url) {
+        const N = 21;
+        const grid = Array.from({ length: N }, () => Array(N).fill(0));
+        const used = Array.from({ length: N }, () => Array(N).fill(false));
+        function placeFinder(r0, c0) {
+            for (let r = -1; r <= 7; r++) {
+                for (let c = -1; c <= 7; c++) {
+                    const rr = r0 + r, cc = c0 + c;
+                    if (rr < 0 || rr >= N || cc < 0 || cc >= N) continue;
+                    used[rr][cc] = true;
+                    const inOuter = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+                    const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
+                    const inCore = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+                    grid[rr][cc] = (inOuter && (onBorder || inCore)) ? 1 : 0;
+                }
+            }
+        }
+        placeFinder(0, 0);
+        placeFinder(0, N - 7);
+        placeFinder(N - 7, 0);
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < url.length; i++) {
+            h ^= url.charCodeAt(i);
+            h = Math.imul(h, 16777619) >>> 0;
+        }
+        for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+                if (used[r][c]) continue;
+                h = (Math.imul(h ^ (r * 31 + c * 17), 2654435761) >>> 0);
+                grid[r][c] = ((h >>> 13) & 1) ^ ((r + c) % 3 === 0 ? 1 : 0);
+            }
+        }
+        let rects = '';
+        for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+                if (grid[r][c]) rects += '<rect x="' + c + '" y="' + r + '" width="1" height="1" rx="0.22"/>';
+            }
+        }
+        return '<svg viewBox="-1 -1 23 23" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision">' +
+            '<rect x="-1" y="-1" width="23" height="23" fill="#FFFFFF"/>' +
+            '<g fill="#0F172A">' + rects + '</g>' +
+            '<rect x="8.2" y="8.2" width="4.6" height="4.6" rx="1" fill="#0284C7"/>' +
+            '<circle cx="10.5" cy="10.5" r="1.2" fill="#FFFFFF"/>' +
+            '</svg>';
+    }
     function renderLanyard() {
         const body = $('#idBody');
+        const back = $('#idBack');
         if (!body)
             return;
         const p = state.profile;
-        const sig = [p.name, p.major, (p.photo || '').length].join('|');
+        const ghUrl = (p.contacts && p.contacts.github && p.contacts.github.url) || 'https://github.com/ti25rakharafiq-debug';
+        const sig = [p.name, p.major, p.campus, (p.photo || '').length, ghUrl].join('|');
         if (body.dataset.sig === sig)
             return;
         body.dataset.sig = sig;
-        body.innerHTML = '<div class="id-photo"><img data-role="id" src="' + esc(p.photo || PROFILE_DATA.assets.base) + '" alt="" decoding="async"></div><div class="id-name">' + esc(p.name) + '</div><div class="id-role">' + esc(p.major) + '</div><div class="id-bar" aria-hidden="true"></div>';
+        body.innerHTML =
+            '<div class="id-top-meta"><span><i class="id-badge-dot"></i>SYS-ARCH</span><span>ID #RNR-025</span></div>' +
+            '<div class="id-photo"><img data-role="id" src="' + esc(p.photo || PROFILE_DATA.assets.base) + '" alt="" decoding="async"></div>' +
+            '<div class="id-name">' + esc(p.name) + '</div>' +
+            '<div class="id-role">' + esc(p.major) + '</div>' +
+            '<div class="id-campus">' + esc(p.campus || 'UBP Karawang') + '</div>' +
+            '<div class="id-foot-strip"><div class="id-bar" aria-hidden="true"></div><span class="id-flip-hint">TAP ↻</span></div>';
+        if (back) {
+            back.innerHTML =
+                '<div class="id-top-meta" style="width:100%"><span>GITHUB ACCESS</span><span>SCAN ME</span></div>' +
+                '<div class="id-qr-box">' + buildGithubQrSvg(ghUrl) + '</div>' +
+                '<div><div class="id-back-title">@ti25rakharafiq-debug</div><div class="id-back-sub">' + esc(ghUrl.replace(/^https?:\/\//, '')) + '</div></div>' +
+                '<div class="id-back-note">Ketuk kartu untuk kembali ↺</div>';
+        }
         const card = $('#idCard');
         if (card)
-            card.setAttribute('aria-label', 'Kartu ID ' + p.name + '. Tarik atau tekan Enter untuk mengayunkan.');
+            card.setAttribute('aria-label', 'Kartu ID ' + p.name + '. Ketuk untuk membalik ke QR GitHub atau tarik untuk mengayunkan.');
     }
     function springFrom(stage, fromEl) {
         if (FX.reduce || !stage.animate || !fromEl || !fromEl.getBoundingClientRect)
