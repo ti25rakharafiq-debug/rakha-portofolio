@@ -3980,8 +3980,31 @@ const SKILLS_DATA = [
             card.style.transform = 'translate3d(' + t.x.toFixed(2) + 'px,' + t.y.toFixed(2) + 'px,0) rotate(' + rot.toFixed(4) + 'rad) translate(' + (-CW / 2) + 'px,0px)';
             if (window.__lpUpdateGloss) window.__lpUpdateGloss(rot);
             if (window.__lpRenderRibbon) {
-                window.__lpRenderRibbon(P, N, base, edge, stitch);
+                const stillTwisting = window.__lpRenderRibbon(P, N, base, edge, stitch);
                 if (!ready) { ready = true; root.classList.add('is-ready'); }
+                // Hitung total energi gerak seluruh simpul; jika sangat kecil & tidak di-drag/twist, nolkan kecepatan (anti-getar)
+                if (!drag && !stillTwisting) {
+                    let maxV = 0;
+                    for (let i = 1; i < P.length; i++) {
+                        const v = Math.hypot(P[i].x - P[i].px, P[i].y - P[i].py);
+                        if (v > maxV) maxV = v;
+                    }
+                    if (maxV < 0.18) {
+                        sleepFrames++;
+                        for (let i = 1; i < P.length; i++) {
+                            P[i].px = P[i].x;
+                            P[i].py = P[i].y;
+                        }
+                        if (sleepFrames > 24) {
+                            isSleeping = true;
+                        }
+                    } else {
+                        sleepFrames = 0;
+                    }
+                } else {
+                    sleepFrames = 0;
+                    isSleeping = false;
+                }
                 return;
             }
             let d = 'M' + P[0].x.toFixed(1) + ' ' + P[0].y.toFixed(1);
@@ -3999,7 +4022,17 @@ const SKILLS_DATA = [
                 root.classList.add('is-ready');
             }
         }
+        let sleepFrames = 0;
+        let isSleeping = false;
+        window.__lpWake = function () {
+            isSleeping = false;
+            sleepFrames = 0;
+            calm = 0;
+        };
         function step(dt) {
+            if (isSleeping && !drag && Math.abs(retractT - retract) < 0.05) {
+                return;
+            }
             const h = Math.min(dt, 34) / 16.667;
             retractV += (retractT - retract) * 0.1 * h;
             retractV *= Math.pow(0.78, h);
@@ -6243,7 +6276,8 @@ html body .lanyard { --cw: 92px; --ch: 132px; }
     var sig = P[0].x.toFixed(1) + ',' + P[0].y.toFixed(1) + '|' +
               P[N - 1].x.toFixed(1) + ',' + P[N - 1].y.toFixed(1) + '|' +
               curTwist.toFixed(3);
-    if (sig === lastSig) return;
+    var twisting = Math.abs(targetTwist - curTwist) > 0.002;
+    if (sig === lastSig && !twisting) return false;
     lastSig = sig;
 
     var halfW = window.innerWidth < 820 ? 7.5 : 9.2;
@@ -6315,6 +6349,7 @@ html body .lanyard { --cw: 92px; --ch: 132px; }
       el.txt.setAttribute('transform', 'translate(' + mx.toFixed(1) + ',' + my.toFixed(1) + ') rotate(' + angDeg.toFixed(1) + ') scale(' + scaleX.toFixed(3) + ',1)');
       el.txt.setAttribute('opacity', Math.abs(scaleX) > 0.22 ? '0.92' : '0');
     }
+    return twisting;
   };
 })();
 </script>
@@ -6452,6 +6487,12 @@ html body .lanyard .id-qr-slot svg {
     height: 3.4px !important;
     margin-top: 1px !important;
   }
+}
+
+/* Matikan animasi idle berulang saat diam; kartu & tali 100% tenang sampai disentuh */
+html body .lanyard .lp-ie,
+html body .lanyard .lp-scan {
+  animation: none !important;
 }
 </style>
 <!-- LP-MOB-FIX:END -->
