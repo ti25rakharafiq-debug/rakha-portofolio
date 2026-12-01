@@ -1024,15 +1024,14 @@ dialog.lightbox { background: rgba(14, 21, 38, 0.9); -webkit-backdrop-filter: bl
 #app-shell::after { z-index: -1; pointer-events: none; }
 
 /* HERO-GLASS-START */
-/* #heroText: tanpa kotak kaca, menyatu di atas siluet batu & rumput */
+/* #heroText: tanpa kotak kaca, tetap putih terang + efek pencahayaan karakter tipis di Dark & Light Mode */
 #heroText {
-  align-self: end;
-  padding-bottom: clamp(24px, 8vh, 96px);
   will-change: transform, opacity;
+  color: #FFFFFF;
   text-shadow:
-    0 1px 2px rgba(0, 0, 0, .70),
-    0 2px 14px rgba(0, 0, 0, .55),
-    0 0 34px rgba(0, 0, 0, .35);
+    0 0 14px rgba(255, 224, 185, 0.32),
+    0 1px 3px rgba(10, 12, 24, 0.85),
+    0 3px 16px rgba(10, 12, 24, 0.65);
 }
 /* padding-right (mis. 98px di desktop) & position bawaan sengaja tidak disentuh */
 #heroText .hero-head,
@@ -1049,12 +1048,31 @@ dialog.lightbox { background: rgba(14, 21, 38, 0.9); -webkit-backdrop-filter: bl
 #heroText .story { margin-top: 14px; max-width: none; }
 #heroText .story:empty { display: none; }
 #heroText .story-row { max-width: 62ch; }
-#heroText .affil { padding: 0; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+#heroText .affil {
+  padding: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: #FFE7C7 !important;
+}
+#heroText h1,
 #heroText .hero-head,
-#heroText .affil,
 #heroText .story,
+#heroText .story p,
 #heroText .tagline,
-#heroText .eyebrow { text-shadow: inherit; }
+#heroText .eyebrow,
+#heroText .sub,
+#heroText span,
+#heroText p {
+  color: #FFFFFF !important;
+  text-shadow:
+    0 0 14px rgba(255, 224, 185, 0.30),
+    0 1px 3px rgba(10, 12, 24, 0.88),
+    0 3px 18px rgba(10, 12, 24, 0.68);
+}
+#heroText .eyebrow {
+  color: #FFD6A5 !important;
+}
 
 /* Header tiap section: tebal + pill kaca tipis */
 .section-head h2,
