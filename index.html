@@ -3935,10 +3935,10 @@ const SKILLS_DATA = [
         function metrics() {
             const w = window.innerWidth;
             const small = w < 820;
-            CW = small ? 102 : (w >= 1200 ? 184 : 168);
-            CH = small ? 148 : (w >= 1200 ? 261 : 239);
+            CW = small ? 104 : 184;
+            CH = small ? 150 : 261;
             L = small ? 58 : 122;
-            ax = w - (small ? 62 : 132);
+            ax = w - (small ? 62 : 136);
             root.style.setProperty('--cw', CW + 'px');
             root.style.setProperty('--ch', CH + 'px');
         }
@@ -5891,7 +5891,7 @@ html body .lanyard { --cw: 92px; --ch: 132px; }
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var CARD = null, FLIP = null, back = false, twist = 0, tmr = 0, sized = false;
 
-  var QR_PH = '<svg xmlns="http://www.w3.org/2000/svg" class="segno" preserveAspectRatio="xMidYMid meet"><g transform="scale(4)"><path fill="#f8fafc" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#0f172a" d="M2 2.5h7m4 0h2m1 0h2m3 0h2m1 0h7m-29 1h1m5 0h1m3 0h2m1 0h1m1 0h1m1 0h2m3 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m5 0h1m4 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h3m2 0h2m2 0h3m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m3 0h1m1 0h2m1 0h2m3 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m1 0h3m1 0h2m1 0h1m1 0h1m1 0h1m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-18 1h2m1 0h2m1 0h1m-18 1h1m2 0h1m1 0h2m1 0h2m1 0h1m1 0h2m1 0h1m2 0h1m1 0h1m1 0h1m-24 1h3m1 0h2m1 0h2m1 0h1m1 0h2m2 0h2m2 0h1m1 0h1m2 0h1m2 0h1m-29 1h5m1 0h2m2 0h2m4 0h1m1 0h4m2 0h4m-28 1h3m2 0h1m1 0h3m2 0h2m1 0h2m1 0h2m4 0h1m1 0h2m-28 1h2m1 0h1m2 0h1m1 0h1m5 0h4m3 0h2m2 0h1m1 0h2m-29 1h3m2 0h1m2 0h2m2 0h1m3 0h1m2 0h3m-21 1h1m1 0h2m1 0h5m7 0h1m1 0h1m1 0h7m-29 1h5m4 0h1m1 0h3m1 0h1m1 0h2m1 0h3m2 0h1m1 0h1m-26 1h6m1 0h1m1 0h4m1 0h2m2 0h1m2 0h1m3 0h1m-27 1h1m6 0h2m2 0h1m1 0h1m1 0h2m2 0h4m1 0h1m2 0h1m-29 1h1m1 0h2m1 0h2m2 0h1m2 0h2m4 0h1m2 0h1m1 0h2m2 0h2m-27 1h1m1 0h1m3 0h3m2 0h1m1 0h3m2 0h2m1 0h2m2 0h2m-29 1h1m1 0h1m3 0h5m1 0h1m1 0h3m2 0h6m1 0h1m-19 1h2m1 0h3m2 0h2m1 0h2m3 0h1m1 0h3m-29 1h7m5 0h3m3 0h1m1 0h1m1 0h1m1 0h1m2 0h1m-28 1h1m5 0h1m1 0h2m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m3 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m5 0h1m1 0h1m1 0h2m2 0h5m2 0h2m-29 1h1m1 0h3m1 0h1m1 0h2m3 0h2m2 0h4m1 0h6m-28 1h1m1 0h3m1 0h1m2 0h1m2 0h1m5 0h3m3 0h3m1 0h1m-29 1h1m5 0h1m3 0h6m1 0h1m1 0h3m2 0h1m2 0h1m-28 1h7m1 0h2m1 0h1m1 0h1m3 0h1m2 0h6m1 0h1"/></g></svg>\n';
+  var QR_PH = '<img src="data:image/svg+xml,%3Csvg%20viewBox=%220%200%2033%2033%22%20xmlns=%22http://www.w3.org/2000/svg%22%20class=%22segno%22%3E%3Cpath%20fill=%22#f8fafc%22%20d=%22M0%200h33v33h-33z%22/%3E%3Cpath%20class=%22qrline%22%20stroke=%22#0f172a%22%20d=%22M2%202.5h7m4%200h2m1%200h2m3%200h2m1%200h7m-29%201h1m5%200h1m3%200h2m1%200h1m1%200h1m1%200h2m3%200h1m5%200h1m-29%201h1m1%200h3m1%200h1m5%200h1m4%200h1m1%200h1m2%200h1m1%200h3m1%200h1m-29%201h1m1%200h3m1%200h1m2%200h3m2%200h2m2%200h3m1%200h1m1%200h3m1%200h1m-29%201h1m1%200h3m1%200h1m3%200h1m1%200h2m1%200h2m3%200h1m1%200h1m1%200h3m1%200h1m-29%201h1m5%200h1m1%200h3m1%200h2m1%200h1m1%200h1m1%200h1m2%200h1m5%200h1m-29%201h7m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h7m-18%201h2m1%200h2m1%200h1m-18%201h1m2%200h1m1%200h2m1%200h2m1%200h1m1%200h2m1%200h1m2%200h1m1%200h1m1%200h1m-24%201h3m1%200h2m1%200h2m1%200h1m1%200h2m2%200h2m2%200h1m1%200h1m2%200h1m2%200h1m-29%201h5m1%200h2m2%200h2m4%200h1m1%200h4m2%200h4m-28%201h3m2%200h1m1%200h3m2%200h2m1%200h2m1%200h2m4%200h1m1%200h2m-28%201h2m1%200h1m2%200h1m1%200h1m5%200h4m3%200h2m2%200h1m1%200h2m-29%201h3m2%200h1m2%200h2m2%200h1m3%200h1m2%200h3m-21%201h1m1%200h2m1%200h5m7%200h1m1%200h1m1%200h7m-29%201h5m4%200h1m1%200h3m1%200h1m1%200h2m1%200h3m2%200h1m1%200h1m-26%201h6m1%200h1m1%200h4m1%200h2m2%200h1m2%200h1m3%200h1m-27%201h1m6%200h2m2%200h1m1%200h1m1%200h2m2%200h4m1%200h1m2%200h1m-29%201h1m1%200h2m1%200h2m2%200h1m2%200h2m4%200h1m2%200h1m1%200h2m2%200h2m-27%201h1m1%200h1m3%200h3m2%200h1m1%200h3m2%200h2m1%200h2m2%200h2m-29%201h1m1%200h1m3%200h5m1%200h1m1%200h3m2%200h6m1%200h1m-19%201h2m1%200h3m2%200h2m1%200h2m3%200h1m1%200h3m-29%201h7m5%200h3m3%200h1m1%200h1m1%200h1m1%200h1m2%200h1m-28%201h1m5%200h1m1%200h2m1%200h1m1%200h1m2%200h1m1%200h1m1%200h1m3%200h3m1%200h1m-29%201h1m1%200h3m1%200h1m5%200h1m1%200h1m1%200h2m2%200h5m2%200h2m-29%201h1m1%200h3m1%200h1m1%200h2m3%200h2m2%200h4m1%200h6m-28%201h1m1%200h3m1%200h1m2%200h1m2%200h1m5%200h3m3%200h3m1%200h1m-29%201h1m5%200h1m3%200h6m1%200h1m1%200h3m2%200h1m2%200h1m-28%201h7m1%200h2m1%200h1m1%200h1m3%200h1m2%200h6m1%200h1%22/%3E%3C/svg%3E%0A" alt="QR GitHub" style="width:100%;height:100%;object-fit:contain;display:block;">';
 
   var ORN = '<div class="lp-head"><span>UBP&nbsp;KARAWANG</span><b>TI&middot;25</b></div>' +
     '<i class="lp-dim"></i><span class="lp-sn">SN&middot;TI25&middot;RNR&middot;01</span>' +
@@ -6322,23 +6322,38 @@ html body .lanyard { --cw: 92px; --ch: 132px; }
 
 <!-- LP-MOB-FIX:START -->
 <style id="lp-mob-fix">
-/* 1. QR CODE 100% UTUH DI DESKTOP & MOBILE */
-#hero .lanyard .lp-paper-b {
+/* A. UKURAN KARTU: MOBILE KOMPAK (104x150) vs DESKTOP BESAR (184x261) */
+html body .lanyard {
+  --cw: 104px !important;
+  --ch: 150px !important;
+}
+html body .lanyard .id-card {
+  --u: calc(var(--cw) / 100) !important;
+}
+@media (min-width: 820px) {
+  html body .lanyard {
+    --cw: 184px !important;
+    --ch: 261px !important;
+  }
+}
+
+/* B. QR CODE 100% UTUH DI DESKTOP & MOBILE */
+html body .lanyard .lp-paper-b {
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: space-between !important;
   gap: calc(var(--u) * 2) !important;
-  padding: calc(var(--u) * 10) calc(var(--u) * 5) calc(var(--u) * 4.5) !important;
+  padding: calc(var(--u) * 10.5) calc(var(--u) * 5) calc(var(--u) * 4.5) !important;
   box-sizing: border-box !important;
 }
-#hero .lanyard .id-qr-slot {
+html body .lanyard .id-qr-slot {
   box-sizing: border-box !important;
-  width: calc(var(--u) * 48) !important;
-  height: calc(var(--u) * 48) !important;
+  width: calc(var(--u) * 46) !important;
+  height: calc(var(--u) * 46) !important;
   aspect-ratio: 1 / 1 !important;
   flex: none !important;
-  padding: calc(var(--u) * 2.5) !important;
+  padding: calc(var(--u) * 2.4) !important;
   border-radius: calc(var(--u) * 3.2) !important;
   background: #F8FAFC !important;
   display: flex !important;
@@ -6346,43 +6361,38 @@ html body .lanyard { --cw: 92px; --ch: 132px; }
   justify-content: center !important;
   overflow: hidden !important;
 }
-#hero .lanyard .id-qr-slot img,
-#hero .lanyard .id-qr-slot svg,
-#hero .lanyard .id-qr-slot canvas {
+html body .lanyard .id-qr-slot img,
+html body .lanyard .id-qr-slot svg,
+html body .lanyard .id-qr-slot canvas {
   width: 100% !important;
   height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
   object-fit: contain !important;
   display: block !important;
 }
 
-/* 2. PROPORSI KARTU DEPAN DI MOBILE (< 820px): FOTO MUNCUL PENUH + TEKS KECIL RAPI */
+/* C. PROPORSI KARTU DEPAN DI MOBILE (< 820px): TEKS KECIL RAPI + FOTO JAS MERAH PENUH */
 @media (max-width: 819px) {
-  html body #hero .lanyard {
-    --cw: 104px !important;
-    --ch: 150px !important;
-  }
-  #hero .lanyard .id-card {
-    --u: 1.04px !important;
-  }
-  #hero .lanyard .lp-paper .id-body {
+  html body .lanyard .lp-paper .id-body {
     padding: 12px 5px 4px 5px !important;
     gap: 2px !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: flex-start !important;
   }
-  #hero .lanyard .lp-paper .id-photo {
+  html body .lanyard .lp-paper .id-photo {
     position: relative !important;
     width: 100% !important;
-    height: 64px !important;
-    min-height: 64px !important;
-    max-height: 64px !important;
+    height: 62px !important;
+    min-height: 62px !important;
+    max-height: 62px !important;
     aspect-ratio: auto !important;
     flex: none !important;
     border-radius: 4px !important;
     overflow: hidden !important;
   }
-  #hero .lanyard .lp-paper .id-photo img {
+  html body .lanyard .lp-paper .id-photo img {
     position: absolute !important;
     inset: 0 !important;
     width: 100% !important;
@@ -6391,16 +6401,16 @@ html body .lanyard { --cw: 92px; --ch: 132px; }
     object-position: 50% 15% !important;
     display: block !important;
   }
-  #hero .lanyard .lp-paper .id-name {
-    font-size: 8.2px !important;
-    line-height: 1.1 !important;
+  html body .lanyard .lp-paper .id-name {
+    font-size: 7.4px !important;
+    line-height: 1.08 !important;
     margin: 1px 0 0 0 !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
   }
-  #hero .lanyard .lp-paper .id-role {
-    font-size: 5px !important;
+  html body .lanyard .lp-paper .id-role {
+    font-size: 4.5px !important;
     line-height: 1.15 !important;
     margin: 0 !important;
     display: -webkit-box !important;
@@ -6408,34 +6418,34 @@ html body .lanyard { --cw: 92px; --ch: 132px; }
     -webkit-box-orient: vertical !important;
     overflow: hidden !important;
   }
-  #hero .lanyard .lp-head {
-    font-size: 3.6px !important;
+  html body .lanyard .lp-head {
+    font-size: 3.5px !important;
     top: 6px !important;
     left: 5px !important;
     right: 5px !important;
   }
-  #hero .lanyard .lp-badge {
-    font-size: 3.2px !important;
-    padding: 1px 2.5px !important;
+  html body .lanyard .lp-badge {
+    font-size: 3px !important;
+    padding: 1px 2.2px !important;
     top: -6px !important;
     right: 0 !important;
   }
-  #hero .lanyard .lp-ie {
-    width: 13px !important;
-    height: 13px !important;
+  html body .lanyard .lp-ie {
+    width: 12.5px !important;
+    height: 12.5px !important;
     top: 13px !important;
     left: 2px !important;
   }
-  #hero .lanyard .lp-chips {
-    gap: 1.5px !important;
+  html body .lanyard .lp-chips {
+    gap: 1.4px !important;
     margin-top: auto !important;
   }
-  #hero .lanyard .lp-chips i {
-    font-size: 3px !important;
-    padding: 0.8px 1.6px !important;
+  html body .lanyard .lp-chips i {
+    font-size: 2.8px !important;
+    padding: 0.7px 1.5px !important;
   }
-  #hero .lanyard .lp-paper .id-bar {
-    height: 3.5px !important;
+  html body .lanyard .lp-paper .id-bar {
+    height: 3.2px !important;
     margin-top: 1px !important;
   }
 }
