@@ -5435,7 +5435,7 @@ const SKILLS_DATA = [
         if (back) {
             back.innerHTML =
                 '<div class="id-top-meta" style="width:100%"><span>GITHUB ACCESS</span><span>SCAN ME</span></div>' +
-                '<div class="id-qr-box">' + buildGithubQrSvg(ghUrl) + '</div>' +
+                '<div class="id-qr-box">' + '<svg viewBox="0 0 33 33" xmlns="http://www.w3.org/2000/svg" class="segno"><path fill="#f8fafc" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#0f172a" d="M2 2.5h7m4 0h2m1 0h2m3 0h2m1 0h7m-29 1h1m5 0h1m3 0h2m1 0h1m1 0h1m1 0h2m3 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m5 0h1m4 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h3m2 0h2m2 0h3m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m3 0h1m1 0h2m1 0h2m3 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m1 0h3m1 0h2m1 0h1m1 0h1m1 0h1m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-18 1h2m1 0h2m1 0h1m-18 1h1m2 0h1m1 0h2m1 0h2m1 0h1m1 0h2m1 0h1m2 0h1m1 0h1m1 0h1m-24 1h3m1 0h2m1 0h2m1 0h1m1 0h2m2 0h2m2 0h1m1 0h1m2 0h1m2 0h1m-29 1h5m1 0h2m2 0h2m4 0h1m1 0h4m2 0h4m-28 1h3m2 0h1m1 0h3m2 0h2m1 0h2m1 0h2m4 0h1m1 0h2m-28 1h2m1 0h1m2 0h1m1 0h1m5 0h4m3 0h2m2 0h1m1 0h2m-29 1h3m2 0h1m2 0h2m2 0h1m3 0h1m2 0h3m-21 1h1m1 0h2m1 0h5m7 0h1m1 0h1m1 0h7m-29 1h5m4 0h1m1 0h3m1 0h1m1 0h2m1 0h3m2 0h1m1 0h1m-26 1h6m1 0h1m1 0h4m1 0h2m2 0h1m2 0h1m3 0h1m-27 1h1m6 0h2m2 0h1m1 0h1m1 0h2m2 0h4m1 0h1m2 0h1m-29 1h1m1 0h2m1 0h2m2 0h1m2 0h2m4 0h1m2 0h1m1 0h2m2 0h2m-27 1h1m1 0h1m3 0h3m2 0h1m1 0h3m2 0h2m1 0h2m2 0h2m-29 1h1m1 0h1m3 0h5m1 0h1m1 0h3m2 0h6m1 0h1m-19 1h2m1 0h3m2 0h2m1 0h2m3 0h1m1 0h3m-29 1h7m5 0h3m3 0h1m1 0h1m1 0h1m1 0h1m2 0h1m-28 1h1m5 0h1m1 0h2m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m3 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m5 0h1m1 0h1m1 0h2m2 0h5m2 0h2m-29 1h1m1 0h3m1 0h1m1 0h2m3 0h2m2 0h4m1 0h6m-28 1h1m1 0h3m1 0h1m2 0h1m2 0h1m5 0h3m3 0h3m1 0h1m-29 1h1m5 0h1m3 0h6m1 0h1m1 0h3m2 0h1m2 0h1m-28 1h7m1 0h2m1 0h1m1 0h1m3 0h1m2 0h6m1 0h1"/></svg>' + '</div>' +
                 '<div><div class="id-back-title">@ti25rakharafiq-debug</div><div class="id-back-sub">' + esc(ghUrl.replace(/^https?:\/\//, '')) + '</div></div>' +
                 '<div class="id-back-note">Ketuk kartu untuk kembali ↺</div>';
         }
@@ -5891,7 +5891,7 @@ html body .lanyard { --cw: 92px; --ch: 132px; }
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var CARD = null, FLIP = null, back = false, twist = 0, tmr = 0, sized = false;
 
-  var QR_PH = '<img src="data:image/svg+xml,%3Csvg%20viewBox=%220%200%2033%2033%22%20xmlns=%22http://www.w3.org/2000/svg%22%20class=%22segno%22%3E%3Cpath%20fill=%22#f8fafc%22%20d=%22M0%200h33v33h-33z%22/%3E%3Cpath%20class=%22qrline%22%20stroke=%22#0f172a%22%20d=%22M2%202.5h7m4%200h2m1%200h2m3%200h2m1%200h7m-29%201h1m5%200h1m3%200h2m1%200h1m1%200h1m1%200h2m3%200h1m5%200h1m-29%201h1m1%200h3m1%200h1m5%200h1m4%200h1m1%200h1m2%200h1m1%200h3m1%200h1m-29%201h1m1%200h3m1%200h1m2%200h3m2%200h2m2%200h3m1%200h1m1%200h3m1%200h1m-29%201h1m1%200h3m1%200h1m3%200h1m1%200h2m1%200h2m3%200h1m1%200h1m1%200h3m1%200h1m-29%201h1m5%200h1m1%200h3m1%200h2m1%200h1m1%200h1m1%200h1m2%200h1m5%200h1m-29%201h7m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h7m-18%201h2m1%200h2m1%200h1m-18%201h1m2%200h1m1%200h2m1%200h2m1%200h1m1%200h2m1%200h1m2%200h1m1%200h1m1%200h1m-24%201h3m1%200h2m1%200h2m1%200h1m1%200h2m2%200h2m2%200h1m1%200h1m2%200h1m2%200h1m-29%201h5m1%200h2m2%200h2m4%200h1m1%200h4m2%200h4m-28%201h3m2%200h1m1%200h3m2%200h2m1%200h2m1%200h2m4%200h1m1%200h2m-28%201h2m1%200h1m2%200h1m1%200h1m5%200h4m3%200h2m2%200h1m1%200h2m-29%201h3m2%200h1m2%200h2m2%200h1m3%200h1m2%200h3m-21%201h1m1%200h2m1%200h5m7%200h1m1%200h1m1%200h7m-29%201h5m4%200h1m1%200h3m1%200h1m1%200h2m1%200h3m2%200h1m1%200h1m-26%201h6m1%200h1m1%200h4m1%200h2m2%200h1m2%200h1m3%200h1m-27%201h1m6%200h2m2%200h1m1%200h1m1%200h2m2%200h4m1%200h1m2%200h1m-29%201h1m1%200h2m1%200h2m2%200h1m2%200h2m4%200h1m2%200h1m1%200h2m2%200h2m-27%201h1m1%200h1m3%200h3m2%200h1m1%200h3m2%200h2m1%200h2m2%200h2m-29%201h1m1%200h1m3%200h5m1%200h1m1%200h3m2%200h6m1%200h1m-19%201h2m1%200h3m2%200h2m1%200h2m3%200h1m1%200h3m-29%201h7m5%200h3m3%200h1m1%200h1m1%200h1m1%200h1m2%200h1m-28%201h1m5%200h1m1%200h2m1%200h1m1%200h1m2%200h1m1%200h1m1%200h1m3%200h3m1%200h1m-29%201h1m1%200h3m1%200h1m5%200h1m1%200h1m1%200h2m2%200h5m2%200h2m-29%201h1m1%200h3m1%200h1m1%200h2m3%200h2m2%200h4m1%200h6m-28%201h1m1%200h3m1%200h1m2%200h1m2%200h1m5%200h3m3%200h3m1%200h1m-29%201h1m5%200h1m3%200h6m1%200h1m1%200h3m2%200h1m2%200h1m-28%201h7m1%200h2m1%200h1m1%200h1m3%200h1m2%200h6m1%200h1%22/%3E%3C/svg%3E%0A" alt="QR GitHub" style="width:100%;height:100%;object-fit:contain;display:block;">';
+  var QR_PH = '<svg viewBox="0 0 33 33" xmlns="http://www.w3.org/2000/svg" class="segno"><path fill="#f8fafc" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#0f172a" d="M2 2.5h7m4 0h2m1 0h2m3 0h2m1 0h7m-29 1h1m5 0h1m3 0h2m1 0h1m1 0h1m1 0h2m3 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m5 0h1m4 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h3m2 0h2m2 0h3m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m3 0h1m1 0h2m1 0h2m3 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m1 0h3m1 0h2m1 0h1m1 0h1m1 0h1m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-18 1h2m1 0h2m1 0h1m-18 1h1m2 0h1m1 0h2m1 0h2m1 0h1m1 0h2m1 0h1m2 0h1m1 0h1m1 0h1m-24 1h3m1 0h2m1 0h2m1 0h1m1 0h2m2 0h2m2 0h1m1 0h1m2 0h1m2 0h1m-29 1h5m1 0h2m2 0h2m4 0h1m1 0h4m2 0h4m-28 1h3m2 0h1m1 0h3m2 0h2m1 0h2m1 0h2m4 0h1m1 0h2m-28 1h2m1 0h1m2 0h1m1 0h1m5 0h4m3 0h2m2 0h1m1 0h2m-29 1h3m2 0h1m2 0h2m2 0h1m3 0h1m2 0h3m-21 1h1m1 0h2m1 0h5m7 0h1m1 0h1m1 0h7m-29 1h5m4 0h1m1 0h3m1 0h1m1 0h2m1 0h3m2 0h1m1 0h1m-26 1h6m1 0h1m1 0h4m1 0h2m2 0h1m2 0h1m3 0h1m-27 1h1m6 0h2m2 0h1m1 0h1m1 0h2m2 0h4m1 0h1m2 0h1m-29 1h1m1 0h2m1 0h2m2 0h1m2 0h2m4 0h1m2 0h1m1 0h2m2 0h2m-27 1h1m1 0h1m3 0h3m2 0h1m1 0h3m2 0h2m1 0h2m2 0h2m-29 1h1m1 0h1m3 0h5m1 0h1m1 0h3m2 0h6m1 0h1m-19 1h2m1 0h3m2 0h2m1 0h2m3 0h1m1 0h3m-29 1h7m5 0h3m3 0h1m1 0h1m1 0h1m1 0h1m2 0h1m-28 1h1m5 0h1m1 0h2m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m3 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m5 0h1m1 0h1m1 0h2m2 0h5m2 0h2m-29 1h1m1 0h3m1 0h1m1 0h2m3 0h2m2 0h4m1 0h6m-28 1h1m1 0h3m1 0h1m2 0h1m2 0h1m5 0h3m3 0h3m1 0h1m-29 1h1m5 0h1m3 0h6m1 0h1m1 0h3m2 0h1m2 0h1m-28 1h7m1 0h2m1 0h1m1 0h1m3 0h1m2 0h6m1 0h1"/></svg>';
 
   var ORN = '<div class="lp-head"><span>UBP&nbsp;KARAWANG</span><b>TI&middot;25</b></div>' +
     '<i class="lp-dim"></i><span class="lp-sn">SN&middot;TI25&middot;RNR&middot;01</span>' +
@@ -6322,7 +6322,14 @@ html body .lanyard { --cw: 92px; --ch: 132px; }
 
 <!-- LP-MOB-FIX:START -->
 <style id="lp-mob-fix">
-/* A. UKURAN KARTU: MOBILE KOMPAK (104x150) vs DESKTOP BESAR (184x261) */
+/* Sembunyikan elemen bawaan lama yang merusak tata letak kertas kartu baru */
+html body .lanyard .lp-paper .id-top-meta,
+html body .lanyard .lp-paper .id-campus,
+html body .lanyard .lp-paper .id-foot-strip {
+  display: none !important;
+}
+
+/* Ukuran Kartu: Mobile (104x150) vs Desktop >=820px (184x261) */
 html body .lanyard {
   --cw: 104px !important;
   --ch: 150px !important;
@@ -6337,7 +6344,7 @@ html body .lanyard .id-card {
   }
 }
 
-/* B. QR CODE 100% UTUH DI DESKTOP & MOBILE */
+/* QR Code 100% Utuh di Desktop & Mobile (tanpa terpotong 1px pun) */
 html body .lanyard .lp-paper-b {
   display: flex !important;
   flex-direction: column !important;
@@ -6349,11 +6356,11 @@ html body .lanyard .lp-paper-b {
 }
 html body .lanyard .id-qr-slot {
   box-sizing: border-box !important;
-  width: calc(var(--u) * 46) !important;
-  height: calc(var(--u) * 46) !important;
+  width: calc(var(--u) * 48) !important;
+  height: calc(var(--u) * 48) !important;
   aspect-ratio: 1 / 1 !important;
   flex: none !important;
-  padding: calc(var(--u) * 2.4) !important;
+  padding: calc(var(--u) * 2.5) !important;
   border-radius: calc(var(--u) * 3.2) !important;
   background: #F8FAFC !important;
   display: flex !important;
@@ -6361,22 +6368,19 @@ html body .lanyard .id-qr-slot {
   justify-content: center !important;
   overflow: hidden !important;
 }
-html body .lanyard .id-qr-slot img,
-html body .lanyard .id-qr-slot svg,
-html body .lanyard .id-qr-slot canvas {
+html body .lanyard .id-qr-slot svg {
   width: 100% !important;
   height: 100% !important;
   max-width: 100% !important;
   max-height: 100% !important;
-  object-fit: contain !important;
   display: block !important;
 }
 
-/* C. PROPORSI KARTU DEPAN DI MOBILE (< 820px): TEKS KECIL RAPI + FOTO JAS MERAH PENUH */
+/* Proporsi Kartu Depan di Mobile (< 820px): Foto Jas Merah Penuh + Teks Rapi */
 @media (max-width: 819px) {
   html body .lanyard .lp-paper .id-body {
-    padding: 12px 5px 4px 5px !important;
-    gap: 2px !important;
+    padding: 13px 5px 4px 5px !important;
+    gap: 2.5px !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: flex-start !important;
@@ -6384,9 +6388,9 @@ html body .lanyard .id-qr-slot canvas {
   html body .lanyard .lp-paper .id-photo {
     position: relative !important;
     width: 100% !important;
-    height: 62px !important;
-    min-height: 62px !important;
-    max-height: 62px !important;
+    height: 68px !important;
+    min-height: 68px !important;
+    max-height: 68px !important;
     aspect-ratio: auto !important;
     flex: none !important;
     border-radius: 4px !important;
@@ -6402,7 +6406,7 @@ html body .lanyard .id-qr-slot canvas {
     display: block !important;
   }
   html body .lanyard .lp-paper .id-name {
-    font-size: 7.4px !important;
+    font-size: 7.6px !important;
     line-height: 1.08 !important;
     margin: 1px 0 0 0 !important;
     white-space: nowrap !important;
@@ -6410,7 +6414,7 @@ html body .lanyard .id-qr-slot canvas {
     text-overflow: ellipsis !important;
   }
   html body .lanyard .lp-paper .id-role {
-    font-size: 4.5px !important;
+    font-size: 4.6px !important;
     line-height: 1.15 !important;
     margin: 0 !important;
     display: -webkit-box !important;
@@ -6419,33 +6423,33 @@ html body .lanyard .id-qr-slot canvas {
     overflow: hidden !important;
   }
   html body .lanyard .lp-head {
-    font-size: 3.5px !important;
-    top: 6px !important;
+    font-size: 3.6px !important;
+    top: 6.5px !important;
     left: 5px !important;
     right: 5px !important;
   }
   html body .lanyard .lp-badge {
-    font-size: 3px !important;
-    padding: 1px 2.2px !important;
+    font-size: 3.1px !important;
+    padding: 1px 2.4px !important;
     top: -6px !important;
     right: 0 !important;
   }
   html body .lanyard .lp-ie {
-    width: 12.5px !important;
-    height: 12.5px !important;
-    top: 13px !important;
+    width: 13px !important;
+    height: 13px !important;
+    top: 14px !important;
     left: 2px !important;
   }
   html body .lanyard .lp-chips {
-    gap: 1.4px !important;
+    gap: 1.5px !important;
     margin-top: auto !important;
   }
   html body .lanyard .lp-chips i {
-    font-size: 2.8px !important;
-    padding: 0.7px 1.5px !important;
+    font-size: 2.9px !important;
+    padding: 0.7px 1.6px !important;
   }
   html body .lanyard .lp-paper .id-bar {
-    height: 3.2px !important;
+    height: 3.4px !important;
     margin-top: 1px !important;
   }
 }
