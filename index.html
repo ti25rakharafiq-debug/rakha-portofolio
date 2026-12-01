@@ -3935,10 +3935,10 @@ const SKILLS_DATA = [
         function metrics() {
             const w = window.innerWidth;
             const small = w < 820;
-            CW = small ? 92 : (w >= 1200 ? 184 : 168);
-            CH = small ? 132 : (w >= 1200 ? 261 : 239);
-            L = small ? 56 : 122;
-            ax = w - (small ? 58 : 132);
+            CW = small ? 102 : (w >= 1200 ? 184 : 168);
+            CH = small ? 148 : (w >= 1200 ? 261 : 239);
+            L = small ? 58 : 122;
+            ax = w - (small ? 62 : 132);
             root.style.setProperty('--cw', CW + 'px');
             root.style.setProperty('--ch', CH + 'px');
         }
@@ -5891,7 +5891,7 @@ html body .lanyard { --cw: 92px; --ch: 132px; }
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var CARD = null, FLIP = null, back = false, twist = 0, tmr = 0, sized = false;
 
-  var QR_PH = '<svg xmlns="http://www.w3.org/2000/svg" class="segno"><g transform="scale(4)"><path fill="#f8fafc" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#0f172a" d="M2 2.5h7m4 0h2m1 0h2m3 0h2m1 0h7m-29 1h1m5 0h1m3 0h2m1 0h1m1 0h1m1 0h2m3 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m5 0h1m4 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h3m2 0h2m2 0h3m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m3 0h1m1 0h2m1 0h2m3 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m1 0h3m1 0h2m1 0h1m1 0h1m1 0h1m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-18 1h2m1 0h2m1 0h1m-18 1h1m2 0h1m1 0h2m1 0h2m1 0h1m1 0h2m1 0h1m2 0h1m1 0h1m1 0h1m-24 1h3m1 0h2m1 0h2m1 0h1m1 0h2m2 0h2m2 0h1m1 0h1m2 0h1m2 0h1m-29 1h5m1 0h2m2 0h2m4 0h1m1 0h4m2 0h4m-28 1h3m2 0h1m1 0h3m2 0h2m1 0h2m1 0h2m4 0h1m1 0h2m-28 1h2m1 0h1m2 0h1m1 0h1m5 0h4m3 0h2m2 0h1m1 0h2m-29 1h3m2 0h1m2 0h2m2 0h1m3 0h1m2 0h3m-21 1h1m1 0h2m1 0h5m7 0h1m1 0h1m1 0h7m-29 1h5m4 0h1m1 0h3m1 0h1m1 0h2m1 0h3m2 0h1m1 0h1m-26 1h6m1 0h1m1 0h4m1 0h2m2 0h1m2 0h1m3 0h1m-27 1h1m6 0h2m2 0h1m1 0h1m1 0h2m2 0h4m1 0h1m2 0h1m-29 1h1m1 0h2m1 0h2m2 0h1m2 0h2m4 0h1m2 0h1m1 0h2m2 0h2m-27 1h1m1 0h1m3 0h3m2 0h1m1 0h3m2 0h2m1 0h2m2 0h2m-29 1h1m1 0h1m3 0h5m1 0h1m1 0h3m2 0h6m1 0h1m-19 1h2m1 0h3m2 0h2m1 0h2m3 0h1m1 0h3m-29 1h7m5 0h3m3 0h1m1 0h1m1 0h1m1 0h1m2 0h1m-28 1h1m5 0h1m1 0h2m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m3 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m5 0h1m1 0h1m1 0h2m2 0h5m2 0h2m-29 1h1m1 0h3m1 0h1m1 0h2m3 0h2m2 0h4m1 0h6m-28 1h1m1 0h3m1 0h1m2 0h1m2 0h1m5 0h3m3 0h3m1 0h1m-29 1h1m5 0h1m3 0h6m1 0h1m1 0h3m2 0h1m2 0h1m-28 1h7m1 0h2m1 0h1m1 0h1m3 0h1m2 0h6m1 0h1"/></g></svg>\n';
+  var QR_PH = '<svg xmlns="http://www.w3.org/2000/svg" class="segno" preserveAspectRatio="xMidYMid meet"><g transform="scale(4)"><path fill="#f8fafc" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#0f172a" d="M2 2.5h7m4 0h2m1 0h2m3 0h2m1 0h7m-29 1h1m5 0h1m3 0h2m1 0h1m1 0h1m1 0h2m3 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m5 0h1m4 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h3m2 0h2m2 0h3m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m3 0h1m1 0h2m1 0h2m3 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m1 0h3m1 0h2m1 0h1m1 0h1m1 0h1m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-18 1h2m1 0h2m1 0h1m-18 1h1m2 0h1m1 0h2m1 0h2m1 0h1m1 0h2m1 0h1m2 0h1m1 0h1m1 0h1m-24 1h3m1 0h2m1 0h2m1 0h1m1 0h2m2 0h2m2 0h1m1 0h1m2 0h1m2 0h1m-29 1h5m1 0h2m2 0h2m4 0h1m1 0h4m2 0h4m-28 1h3m2 0h1m1 0h3m2 0h2m1 0h2m1 0h2m4 0h1m1 0h2m-28 1h2m1 0h1m2 0h1m1 0h1m5 0h4m3 0h2m2 0h1m1 0h2m-29 1h3m2 0h1m2 0h2m2 0h1m3 0h1m2 0h3m-21 1h1m1 0h2m1 0h5m7 0h1m1 0h1m1 0h7m-29 1h5m4 0h1m1 0h3m1 0h1m1 0h2m1 0h3m2 0h1m1 0h1m-26 1h6m1 0h1m1 0h4m1 0h2m2 0h1m2 0h1m3 0h1m-27 1h1m6 0h2m2 0h1m1 0h1m1 0h2m2 0h4m1 0h1m2 0h1m-29 1h1m1 0h2m1 0h2m2 0h1m2 0h2m4 0h1m2 0h1m1 0h2m2 0h2m-27 1h1m1 0h1m3 0h3m2 0h1m1 0h3m2 0h2m1 0h2m2 0h2m-29 1h1m1 0h1m3 0h5m1 0h1m1 0h3m2 0h6m1 0h1m-19 1h2m1 0h3m2 0h2m1 0h2m3 0h1m1 0h3m-29 1h7m5 0h3m3 0h1m1 0h1m1 0h1m1 0h1m2 0h1m-28 1h1m5 0h1m1 0h2m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m3 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m5 0h1m1 0h1m1 0h2m2 0h5m2 0h2m-29 1h1m1 0h3m1 0h1m1 0h2m3 0h2m2 0h4m1 0h6m-28 1h1m1 0h3m1 0h1m2 0h1m2 0h1m5 0h3m3 0h3m1 0h1m-29 1h1m5 0h1m3 0h6m1 0h1m1 0h3m2 0h1m2 0h1m-28 1h7m1 0h2m1 0h1m1 0h1m3 0h1m2 0h6m1 0h1"/></g></svg>\n';
 
   var ORN = '<div class="lp-head"><span>UBP&nbsp;KARAWANG</span><b>TI&middot;25</b></div>' +
     '<i class="lp-dim"></i><span class="lp-sn">SN&middot;TI25&middot;RNR&middot;01</span>' +
@@ -6320,5 +6320,123 @@ html body .lanyard { --cw: 92px; --ch: 132px; }
 </script>
 <!-- LP-RIBBON-TWIST:END -->
 
+<!-- LP-MOB-FIX:START -->
+<style id="lp-mob-fix">
+/* ===== QR CODE UTUH (DESKTOP & MOBILE) + PROPORSI KARTU MOBILE ===== */
+.lanyard .lp-paper-b {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: calc(var(--u) * 2.4) !important;
+  padding: calc(var(--u) * 11) calc(var(--u) * 5) calc(var(--u) * 4.5) !important;
+  box-sizing: border-box !important;
+}
+.lanyard .lp-b-title {
+  font-size: calc(var(--u) * 3.8) !important;
+  line-height: 1.1 !important;
+  margin: 0 !important;
+}
+.lanyard .id-qr-slot {
+  box-sizing: border-box !important;
+  width: calc(var(--u) * 46) !important;
+  height: calc(var(--u) * 46) !important;
+  max-width: 72% !important;
+  aspect-ratio: 1 / 1 !important;
+  flex: none !important;
+  padding: calc(var(--u) * 2.4) !important;
+  border-radius: calc(var(--u) * 3.2) !important;
+  background: #F8FAFC !important;
+  display: grid !important;
+  place-items: center !important;
+  overflow: hidden !important;
+}
+.lanyard .id-qr-slot svg,
+.lanyard .id-qr-slot img,
+.lanyard .id-qr-slot canvas {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+}
+.lanyard .lp-handle {
+  font-size: calc(var(--u) * 3.4) !important;
+  line-height: 1.15 !important;
+  max-width: 92% !important;
+  margin: 0 !important;
+}
+.lanyard .lp-hint {
+  font-size: calc(var(--u) * 3.1) !important;
+  padding: calc(var(--u) * 1.1) calc(var(--u) * 2.4) !important;
+  margin-top: auto !important;
+}
+
+@media (max-width: 819px) {
+  html body .lanyard { --cw: 102px !important; --ch: 148px !important; }
+  .lanyard .id-card { --u: calc(var(--cw) / 100) !important; }
+  .lanyard .lp-paper .id-body {
+    padding: calc(var(--u) * 12) calc(var(--u) * 5) calc(var(--u) * 4) !important;
+    gap: calc(var(--u) * 2) !important;
+    justify-content: flex-start !important;
+  }
+  .lanyard .lp-paper .id-photo,
+  .lanyard .lp-paper .id-photo img {
+    display: block !important;
+    width: 100% !important;
+    height: calc(var(--u) * 66) !important;
+    min-height: calc(var(--u) * 66) !important;
+    max-height: calc(var(--u) * 66) !important;
+    aspect-ratio: auto !important;
+    flex: none !important;
+    object-fit: cover !important;
+    object-position: center 18% !important;
+    overflow: hidden !important;
+  }
+  .lanyard .lp-paper .id-name {
+    font-size: calc(var(--u) * 7.8) !important;
+    line-height: 1.08 !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .lanyard .lp-paper .id-role {
+    font-size: calc(var(--u) * 4.5) !important;
+    line-height: 1.18 !important;
+    margin: 0 !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+  }
+  .lanyard .lp-badge {
+    font-size: calc(var(--u) * 3.1) !important;
+    padding: calc(var(--u) * 1) calc(var(--u) * 2) !important;
+    top: calc(var(--u) * -5.5) !important;
+    right: calc(var(--u) * -0.5) !important;
+  }
+  .lanyard .lp-ie {
+    width: calc(var(--u) * 12) !important;
+    height: calc(var(--u) * 12) !important;
+    top: calc(var(--u) * 13.5) !important;
+    left: calc(var(--u) * 2) !important;
+  }
+  .lanyard .lp-chips {
+    gap: calc(var(--u) * 1.2) !important;
+    margin-top: auto !important;
+  }
+  .lanyard .lp-chips i {
+    font-size: calc(var(--u) * 2.8) !important;
+    padding: calc(var(--u) * 0.7) calc(var(--u) * 1.5) !important;
+  }
+  .lanyard .lp-paper .id-bar {
+    height: calc(var(--u) * 3.5) !important;
+    margin-top: calc(var(--u) * 1) !important;
+  }
+}
+</style>
+<!-- LP-MOB-FIX:END -->
 </body>
 </html>
