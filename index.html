@@ -6322,118 +6322,121 @@ html body .lanyard { --cw: 92px; --ch: 132px; }
 
 <!-- LP-MOB-FIX:START -->
 <style id="lp-mob-fix">
-/* ===== QR CODE UTUH (DESKTOP & MOBILE) + PROPORSI KARTU MOBILE ===== */
-.lanyard .lp-paper-b {
+/* 1. QR CODE 100% UTUH DI DESKTOP & MOBILE */
+#hero .lanyard .lp-paper-b {
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
-  justify-content: center !important;
-  gap: calc(var(--u) * 2.4) !important;
-  padding: calc(var(--u) * 11) calc(var(--u) * 5) calc(var(--u) * 4.5) !important;
+  justify-content: space-between !important;
+  gap: calc(var(--u) * 2) !important;
+  padding: calc(var(--u) * 10) calc(var(--u) * 5) calc(var(--u) * 4.5) !important;
   box-sizing: border-box !important;
 }
-.lanyard .lp-b-title {
-  font-size: calc(var(--u) * 3.8) !important;
-  line-height: 1.1 !important;
-  margin: 0 !important;
-}
-.lanyard .id-qr-slot {
+#hero .lanyard .id-qr-slot {
   box-sizing: border-box !important;
-  width: calc(var(--u) * 46) !important;
-  height: calc(var(--u) * 46) !important;
-  max-width: 72% !important;
+  width: calc(var(--u) * 48) !important;
+  height: calc(var(--u) * 48) !important;
   aspect-ratio: 1 / 1 !important;
   flex: none !important;
-  padding: calc(var(--u) * 2.4) !important;
+  padding: calc(var(--u) * 2.5) !important;
   border-radius: calc(var(--u) * 3.2) !important;
   background: #F8FAFC !important;
-  display: grid !important;
-  place-items: center !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   overflow: hidden !important;
 }
-.lanyard .id-qr-slot svg,
-.lanyard .id-qr-slot img,
-.lanyard .id-qr-slot canvas {
-  display: block !important;
+#hero .lanyard .id-qr-slot img,
+#hero .lanyard .id-qr-slot svg,
+#hero .lanyard .id-qr-slot canvas {
   width: 100% !important;
   height: 100% !important;
-  max-width: 100% !important;
-  max-height: 100% !important;
   object-fit: contain !important;
-}
-.lanyard .lp-handle {
-  font-size: calc(var(--u) * 3.4) !important;
-  line-height: 1.15 !important;
-  max-width: 92% !important;
-  margin: 0 !important;
-}
-.lanyard .lp-hint {
-  font-size: calc(var(--u) * 3.1) !important;
-  padding: calc(var(--u) * 1.1) calc(var(--u) * 2.4) !important;
-  margin-top: auto !important;
+  display: block !important;
 }
 
+/* 2. PROPORSI KARTU DEPAN DI MOBILE (< 820px): FOTO MUNCUL PENUH + TEKS KECIL RAPI */
 @media (max-width: 819px) {
-  html body .lanyard { --cw: 102px !important; --ch: 148px !important; }
-  .lanyard .id-card { --u: calc(var(--cw) / 100) !important; }
-  .lanyard .lp-paper .id-body {
-    padding: calc(var(--u) * 12) calc(var(--u) * 5) calc(var(--u) * 4) !important;
-    gap: calc(var(--u) * 2) !important;
+  html body #hero .lanyard {
+    --cw: 104px !important;
+    --ch: 150px !important;
+  }
+  #hero .lanyard .id-card {
+    --u: 1.04px !important;
+  }
+  #hero .lanyard .lp-paper .id-body {
+    padding: 12px 5px 4px 5px !important;
+    gap: 2px !important;
+    display: flex !important;
+    flex-direction: column !important;
     justify-content: flex-start !important;
   }
-  .lanyard .lp-paper .id-photo,
-  .lanyard .lp-paper .id-photo img {
-    display: block !important;
+  #hero .lanyard .lp-paper .id-photo {
+    position: relative !important;
     width: 100% !important;
-    height: calc(var(--u) * 66) !important;
-    min-height: calc(var(--u) * 66) !important;
-    max-height: calc(var(--u) * 66) !important;
+    height: 64px !important;
+    min-height: 64px !important;
+    max-height: 64px !important;
     aspect-ratio: auto !important;
     flex: none !important;
-    object-fit: cover !important;
-    object-position: center 18% !important;
+    border-radius: 4px !important;
     overflow: hidden !important;
   }
-  .lanyard .lp-paper .id-name {
-    font-size: calc(var(--u) * 7.8) !important;
-    line-height: 1.08 !important;
-    margin: 0 !important;
+  #hero .lanyard .lp-paper .id-photo img {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: 50% 15% !important;
+    display: block !important;
+  }
+  #hero .lanyard .lp-paper .id-name {
+    font-size: 8.2px !important;
+    line-height: 1.1 !important;
+    margin: 1px 0 0 0 !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
   }
-  .lanyard .lp-paper .id-role {
-    font-size: calc(var(--u) * 4.5) !important;
-    line-height: 1.18 !important;
+  #hero .lanyard .lp-paper .id-role {
+    font-size: 5px !important;
+    line-height: 1.15 !important;
     margin: 0 !important;
     display: -webkit-box !important;
     -webkit-line-clamp: 2 !important;
     -webkit-box-orient: vertical !important;
     overflow: hidden !important;
   }
-  .lanyard .lp-badge {
-    font-size: calc(var(--u) * 3.1) !important;
-    padding: calc(var(--u) * 1) calc(var(--u) * 2) !important;
-    top: calc(var(--u) * -5.5) !important;
-    right: calc(var(--u) * -0.5) !important;
+  #hero .lanyard .lp-head {
+    font-size: 3.6px !important;
+    top: 6px !important;
+    left: 5px !important;
+    right: 5px !important;
   }
-  .lanyard .lp-ie {
-    width: calc(var(--u) * 12) !important;
-    height: calc(var(--u) * 12) !important;
-    top: calc(var(--u) * 13.5) !important;
-    left: calc(var(--u) * 2) !important;
+  #hero .lanyard .lp-badge {
+    font-size: 3.2px !important;
+    padding: 1px 2.5px !important;
+    top: -6px !important;
+    right: 0 !important;
   }
-  .lanyard .lp-chips {
-    gap: calc(var(--u) * 1.2) !important;
+  #hero .lanyard .lp-ie {
+    width: 13px !important;
+    height: 13px !important;
+    top: 13px !important;
+    left: 2px !important;
+  }
+  #hero .lanyard .lp-chips {
+    gap: 1.5px !important;
     margin-top: auto !important;
   }
-  .lanyard .lp-chips i {
-    font-size: calc(var(--u) * 2.8) !important;
-    padding: calc(var(--u) * 0.7) calc(var(--u) * 1.5) !important;
+  #hero .lanyard .lp-chips i {
+    font-size: 3px !important;
+    padding: 0.8px 1.6px !important;
   }
-  .lanyard .lp-paper .id-bar {
-    height: calc(var(--u) * 3.5) !important;
-    margin-top: calc(var(--u) * 1) !important;
+  #hero .lanyard .lp-paper .id-bar {
+    height: 3.5px !important;
+    margin-top: 1px !important;
   }
 }
 </style>
