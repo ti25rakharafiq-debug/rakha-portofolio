@@ -1495,6 +1495,70 @@ dialog.lightbox { background: rgba(14, 21, 38, 0.9); -webkit-backdrop-filter: bl
   transform: translateZ(8px);
 }
 
+
+/* TOOLS3D_CSS_V4_START */
+.key-board.has-tools { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 28px; }
+.key-board.has-tools > .key-group-title { grid-column: 1 / -1; }
+.key-board.has-tools > .key-grid { min-width: 0; }
+.tools-folder { --tf-size: clamp(50px, 16.5vw, 62px); --tf-gap: 8px; min-width: 0; margin-top: 8px; padding-top: 20px; border-top: 1px dashed var(--line-strong); }
+.tf-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.tf-title { font-family: var(--mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--acc-ink, var(--sky-ink)); }
+.tf-hint { font-family: var(--mono); font-size: 0.66rem; color: var(--muted); }
+.tf-stage { position: relative; display: grid; justify-content: center; padding-bottom: calc(var(--tf-size) * 1.5); }
+.tf-grid { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, var(--tf-size)); gap: 14px var(--tf-gap); justify-content: center; }
+.tf-back, .tf-front { position: absolute; left: 50%; bottom: 0; width: calc(var(--tf-size) * 2.15); aspect-ratio: 120 / 84; translate: -50% 0; }
+.tf-back { z-index: 1; height: auto; pointer-events: none; filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.38)); }
+.tf-fb { fill: color-mix(in srgb, var(--acc, #38BDF8) 55%, #06182a); }
+.tf-in { fill: color-mix(in srgb, var(--acc, #38BDF8) 30%, #030b14); }
+.tf-ff { fill: color-mix(in srgb, var(--acc, #38BDF8) 86%, #ffffff); }
+.tf-fh { fill: none; stroke: rgba(255, 255, 255, 0.55); stroke-width: 2; }
+.tf-front { z-index: 3; display: block; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 50% 100%; transform: perspective(360px) rotateX(0deg); transition: transform 0.6s var(--spring); -webkit-tap-highlight-color: transparent; }
+.tf-front svg { display: block; width: 100%; height: 100%; }
+.tf-front:focus-visible { outline: 2px solid var(--verm-ink); outline-offset: 4px; }
+.tools-folder.is-open .tf-front { transform: perspective(360px) rotateX(-30deg); }
+.tf-tool {
+  --sx: calc((1.5 - var(--c, 0)) * (var(--tf-size) + var(--tf-gap)));
+  --sy: calc((1 - var(--r, 0)) * (var(--tf-size) + 40px) + var(--tf-size) * 0.5 + 44px);
+  --d: calc(var(--i, 0) * 70ms + 380ms);
+  display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translate3d(var(--sx), var(--sy), 0) scale(0.2) rotate(var(--rot, 0deg));
+  transition: transform 0.32s ease-in, opacity 0.22s ease, visibility 0s linear 0.32s;
+}
+.tools-folder.is-open .tf-tool {
+  opacity: 1; visibility: visible; pointer-events: auto; transform: none;
+  transition: transform 1s cubic-bezier(0.3, 1.35, 0.5, 1) var(--d), opacity 0.3s ease var(--d), visibility 0s linear var(--d);
+}
+.tools-folder.tf-instant, .tools-folder.tf-instant * { transition: none !important; }
+.tf-cube {
+  --depth: 6px;
+  position: relative; display: grid; place-items: center; width: var(--tf-size); height: var(--tf-size); padding: 0;
+  border: 1px solid color-mix(in srgb, var(--tc, #38BDF8) 60%, #ffffff);
+  border-radius: calc(var(--tf-size) * 0.3);
+  color: #0B132B;
+  background: radial-gradient(120% 95% at 28% 8%, color-mix(in srgb, var(--tc, #38BDF8) 45%, #ffffff) 0%, var(--tc, #38BDF8) 46%, color-mix(in srgb, var(--tc, #38BDF8) 72%, #000000) 100%);
+  box-shadow: 0 var(--depth) 0 color-mix(in srgb, var(--tc, #38BDF8) 48%, #000000), 0 calc(var(--depth) + 8px) 14px -4px rgba(0, 0, 0, 0.55), inset 0 1.5px 0 rgba(255, 255, 255, 0.7), inset 0 -8px 12px rgba(0, 0, 0, 0.14);
+  transform: translateY(0);
+  transition: transform 0.38s var(--spring), box-shadow 0.38s var(--spring);
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
+}
+.tf-cube::before { content: ""; position: absolute; inset: 3px 3px 50% 3px; border-radius: calc(var(--tf-size) * 0.26) calc(var(--tf-size) * 0.26) 60% 60% / calc(var(--tf-size) * 0.26) calc(var(--tf-size) * 0.26) 30% 30%; background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0)); pointer-events: none; }
+.tf-ico { position: relative; z-index: 1; display: grid; place-items: center; width: 52%; aspect-ratio: 1; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.55)) drop-shadow(0 3px 3px rgba(0, 0, 0, 0.28)); pointer-events: none; }
+.tf-ico svg { width: 100%; height: 100%; }
+@media (hover: hover) and (pointer: fine) {
+  .tf-cube:hover { transform: translateY(-2px); }
+}
+.tf-cube:active, .tf-cube.is-pressed { --depth: 1px; transform: translateY(5px) scale(0.96); transition-duration: 0.07s; }
+.tf-cube:focus-visible { outline: 2px solid var(--verm-ink); outline-offset: 4px; }
+.tf-name { max-width: calc(var(--tf-size) + var(--tf-gap)); font-family: var(--mono); font-size: 0.6rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; text-align: center; color: var(--text); overflow-wrap: anywhere; }
+@media (min-width: 960px) {
+  .key-board.has-tools { grid-template-columns: minmax(0, 1fr) 316px; }
+  .tools-folder { --tf-size: 54px; --tf-gap: 12px; margin-top: 0; padding: 0 0 0 26px; border-top: 0; border-left: 1px dashed var(--line-strong); align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tf-tool, .tools-folder.is-open .tf-tool { transition: none; }
+}
+/* TOOLS3D_CSS_V4_END */
 </style>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -4895,34 +4959,185 @@ const SKILLS_DATA = [
         { name: 'Expo', color: '#E2E8F0', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18.5 10.6 6.4c.6-1.1 2.2-1.1 2.8 0L20 18.5"/><path d="M7.5 14.5h9"/></svg>' },
         { name: 'AutoCAD', color: '#F87171', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 20 19 16 19 12 10.5 8 19 4 19"/><line x1="7" y1="15.5" x2="17" y2="15.5"/></svg>' }
     ];
+    /* TOOLS3D_JS_V4_START */
+    let toolsFolderIO = null;
+    let toolsFolderSeen = false;
+    let toolBus = null;
+    function toolBusFor(ctx) {
+        if (toolBus && toolBus.ctx === ctx)
+            return toolBus.out;
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -26;
+        comp.knee.value = 10;
+        comp.ratio.value = 8;
+        comp.attack.value = 0.001;
+        comp.release.value = 0.05;
+        const master = ctx.createGain();
+        master.gain.value = 0.9;
+        master.connect(comp);
+        comp.connect(ctx.destination);
+        toolBus = { ctx: ctx, out: master };
+        return master;
+    }
+    function toolTick(ctx, out, at, vol) {
+        const len = Math.max(8, Math.floor(ctx.sampleRate * 0.018));
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++)
+            d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 2200;
+        const g = ctx.createGain();
+        g.gain.value = vol;
+        src.connect(hp);
+        hp.connect(g);
+        g.connect(out);
+        src.start(at);
+    }
+    function playToolClick(idx) {
+        try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC)
+                return;
+            if (!mechAudioCtx)
+                mechAudioCtx = new AC();
+            const ctx = mechAudioCtx;
+            if (ctx.state === 'suspended')
+                ctx.resume();
+            const out = toolBusFor(ctx);
+            const t = ctx.currentTime;
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(330 + (idx % 8) * 18, t);
+            o.frequency.exponentialRampToValueAtTime(90, t + 0.04);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.32, t + 0.003);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+            o.connect(g);
+            g.connect(out);
+            o.start(t);
+            o.stop(t + 0.055);
+            toolTick(ctx, out, t, 0.35);
+            toolTick(ctx, out, t + 0.075, 0.13);
+        }
+        catch (e) { }
+    }
+    function toolFeedback(idx) {
+        playToolClick(idx);
+        try {
+            if (navigator.vibrate)
+                navigator.vibrate(8);
+        }
+        catch (e) { }
+    }
+    function bindToolCube(btn) {
+        const idx = +btn.dataset.toolIdx || 0;
+        let touchArmed = false;
+        btn.addEventListener('pointerdown', (e) => {
+            if (e.pointerType !== 'touch' && e.button > 0)
+                return;
+            btn.classList.add('is-pressed');
+            if (e.pointerType === 'touch')
+                touchArmed = true;
+            else
+                toolFeedback(idx);
+        });
+        btn.addEventListener('pointerup', () => {
+            btn.classList.remove('is-pressed');
+            if (touchArmed) {
+                touchArmed = false;
+                toolFeedback(idx);
+            }
+        });
+        btn.addEventListener('pointercancel', () => {
+            touchArmed = false;
+            btn.classList.remove('is-pressed');
+        });
+        btn.addEventListener('pointerleave', () => { btn.classList.remove('is-pressed'); });
+        btn.addEventListener('click', (e) => {
+            if (e.detail !== 0)
+                return;
+            btn.classList.add('is-pressed');
+            toolFeedback(idx);
+            setTimeout(() => btn.classList.remove('is-pressed'), 150);
+        });
+    }
+    function toolsFolderHTML() {
+        const rots = [-26, 18, -14, 30, -30, 14, -20, 26];
+        const tiles = TOOLS_3D_ITEMS.map((t, i) =>
+            '<div class="tf-tool" style="--i:' + i + ';--c:' + (i % 4) + ';--r:' + Math.floor(i / 4) + ';--rot:' + rots[i % rots.length] + 'deg;--tc:' + t.color + '">' +
+            '<button type="button" class="tf-cube" data-tool-idx="' + i + '" aria-label="' + esc(t.name) + '"><span class="tf-ico" aria-hidden="true">' + t.svg + '</span></button>' +
+            '<span class="tf-name">' + esc(t.name) + '</span></div>').join('');
+        return '<aside class="tools-folder" aria-label="Core stack dan tools">' +
+            '<div class="tf-head"><span class="tf-title">Core Stack &amp; Tools</span><span class="tf-hint">Ketuk ikonnya</span></div>' +
+            '<div class="tf-stage">' +
+            '<svg class="tf-back" viewBox="0 0 120 84" aria-hidden="true"><path class="tf-fb" d="M6 14Q6 8 12 8H42L50 16H108Q114 16 114 22V72Q114 78 108 78H12Q6 78 6 72Z"/><rect class="tf-in" x="10" y="19" width="100" height="16" rx="5"/></svg>' +
+            '<div class="tf-grid">' + tiles + '</div>' +
+            '<button type="button" class="tf-front" data-tf-replay aria-label="Putar ulang animasi folder"><svg viewBox="0 0 120 84" aria-hidden="true"><path class="tf-ff" d="M6 32Q6 26 12 26H108Q114 26 114 32V72Q114 78 108 78H12Q6 78 6 72Z"/><path class="tf-fh" d="M13 31H107" stroke-linecap="round"/></svg></button>' +
+            '</div></aside>';
+    }
+    function armToolsFolder(tf) {
+        if (toolsFolderIO) {
+            toolsFolderIO.disconnect();
+            toolsFolderIO = null;
+        }
+        if (!tf)
+            return;
+        if (toolsFolderSeen) {
+            tf.classList.add('tf-instant', 'is-open');
+            requestAnimationFrame(() => requestAnimationFrame(() => tf.classList.remove('tf-instant')));
+            return;
+        }
+        const open = () => {
+            toolsFolderSeen = true;
+            tf.classList.add('is-open');
+        };
+        if (!('IntersectionObserver' in window)) {
+            open();
+            return;
+        }
+        toolsFolderIO = new IntersectionObserver((entries) => {
+            if (entries.some((en) => en.isIntersecting)) {
+                open();
+                toolsFolderIO.disconnect();
+                toolsFolderIO = null;
+            }
+        }, { threshold: 0.4 });
+        toolsFolderIO.observe(tf);
+    }
     function renderSkills() {
         const wrap = $('#skillsWrap');
         if (!wrap)
             return;
-        const toolsHtml = '<div class="tools-3d-wrap"><div class="tools-3d-head"><span class="tools-3d-title">Core Stack &amp; Tools 3D</span><span class="tools-3d-hint">Klik tombol mekanik</span></div><div class="tools-3d-grid">' +
-            TOOLS_3D_ITEMS.map((t, idx) =>
-                '<button type="button" class="tool-cap" data-tool-idx="' + idx + '" style="--tc:' + t.color + '" aria-label="' + esc(t.name) + '">' +
-                '<span class="tool-cap-ico" style="color:' + t.color + '">' + t.svg + '</span>' +
-                '<span class="tool-cap-name">' + esc(t.name) + '</span></button>'
-            ).join('') + '</div></div>';
-        const boards = SKILLS_DATA.map((g) => {
+        let hs = SKILLS_DATA.findIndex((g) => /hard|teknis|teknik|technical/i.test(String(g.title || '')));
+        if (hs < 0)
+            hs = 0;
+        const boards = SKILLS_DATA.map((g, gi) => {
             const keys = g.items.map((it, i) => {
                 const s = parseSkill(it);
                 return keycapHTML(s.label, s.detail, (g.glyphs && g.glyphs[i]) || skillGlyph(s.label));
             }).join('');
-            return '<section class="key-board" data-accent="' + esc(g.accent || 'sky') + '" aria-label="' + esc(g.title) + '"><h3 class="key-group-title"><span class="kg-ico"><i data-lucide="' + esc(g.icon || 'cpu') + '"></i></span><span>' + esc(g.title) + '</span><span class="kg-count">' + g.items.length + ' tombol</span></h3><div class="key-grid" data-n="' + g.items.length + '">' + keys + '</div></section>';
+            const withTools = gi === hs;
+            return '<section class="key-board' + (withTools ? ' has-tools' : '') + '" data-accent="' + esc(g.accent || 'sky') + '" aria-label="' + esc(g.title) + '"><h3 class="key-group-title"><span class="kg-ico"><i data-lucide="' + esc(g.icon || 'cpu') + '"></i></span><span>' + esc(g.title) + '</span><span class="kg-count">' + g.items.length + ' tombol</span></h3><div class="key-grid" data-n="' + g.items.length + '">' + keys + '</div>' + (withTools ? toolsFolderHTML() : '') + '</section>';
         }).join('');
-        wrap.innerHTML = '<div class="section-head"><span class="eyebrow">Keahlian</span><h2>Keahlian yang Saya Bawa</h2><p>Tekan tombolnya. Keahlian teknis, kemampuan kerja, dan bahasa dikelompokkan dalam tiga papan.</p></div>' + toolsHtml + '<div class="key-groups">' + boards + '</div>';
-        wrap.querySelectorAll('.tool-cap').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                playMechClick();
-                btn.classList.remove('is-pressed');
-                void btn.offsetWidth;
-                btn.classList.add('is-pressed');
-                setTimeout(() => btn.classList.remove('is-pressed'), 160);
+        wrap.innerHTML = '<div class="section-head"><span class="eyebrow">Keahlian</span><h2>Keahlian yang Saya Bawa</h2><p>Tekan tombolnya. Keahlian teknis, kemampuan kerja, dan bahasa dikelompokkan dalam tiga papan.</p></div><div class="key-groups">' + boards + '</div>';
+        wrap.querySelectorAll('.tf-cube').forEach(bindToolCube);
+        const tf = wrap.querySelector('.tools-folder');
+        const replay = wrap.querySelector('[data-tf-replay]');
+        if (tf && replay) {
+            replay.addEventListener('click', () => {
+                toolFeedback(0);
+                tf.classList.remove('is-open');
+                setTimeout(() => { if (tf.isConnected) tf.classList.add('is-open'); }, 460);
             });
-        });
+        }
+        armToolsFolder(tf);
     }
+    /* TOOLS3D_JS_V4_END */
     const SC = { pid: '', apps: {}, liked: {}, saved: {}, playing: false, timer: 0, vis: true, io: null, ro: null, end: null, bound: false, raf: 0 };
     const scMQ = window.matchMedia('(max-width: 767px)');
     const scPad = (n) => (n < 10 ? '0' + n : String(n));
