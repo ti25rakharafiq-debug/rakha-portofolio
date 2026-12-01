@@ -4339,10 +4339,10 @@ const SKILLS_DATA = [
         function metrics() {
             const w = window.innerWidth;
             const small = w < 820;
-            CW = small ? 128 : (w >= 1200 ? 184 : 168);
-            CH = small ? 182 : (w >= 1200 ? 261 : 239);
-            L = small ? 76 : 122;
-            ax = w - (small ? 76 : 132);
+            CW = small ? 92 : (w >= 1200 ? 184 : 168);
+            CH = small ? 132 : (w >= 1200 ? 261 : 239);
+            L = small ? 56 : 122;
+            ax = w - (small ? 58 : 132);
             root.style.setProperty('--cw', CW + 'px');
             root.style.setProperty('--ch', CH + 'px');
         }
@@ -6170,7 +6170,7 @@ const SKILLS_DATA = [
 <style id="lp-css">
 /* ===== LANYARD v2: tali nilon, ID laminating, layout kontak/X-Ray ===== */
 :root { --lp-xray-offset: 0px; }
-html body .lanyard { --cw: 128px; --ch: 182px; }
+html body .lanyard { --cw: 92px; --ch: 132px; }
 @media (min-width: 820px)  { html body .lanyard { --cw: 168px; --ch: 239px; } }
 @media (min-width: 1200px) { html body .lanyard { --cw: 184px; --ch: 261px; } }
 @media (min-width: 960px)  { :root { --lp-xray-offset: clamp(28px, 5vw, 72px); } }

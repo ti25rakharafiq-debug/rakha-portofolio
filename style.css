@@ -1546,7 +1546,7 @@ html.has-cursor body, html.has-cursor body *:not(input):not(textarea):not(select
 /* LP-PATCH:START */
 /* ===== LANYARD v2: tali nilon, ID laminating, layout kontak/X-Ray ===== */
 :root { --lp-xray-offset: 0px; }
-html body .lanyard { --cw: 128px; --ch: 182px; }
+html body .lanyard { --cw: 92px; --ch: 132px; }
 @media (min-width: 820px)  { html body .lanyard { --cw: 168px; --ch: 239px; } }
 @media (min-width: 1200px) { html body .lanyard { --cw: 184px; --ch: 261px; } }
 @media (min-width: 960px)  { :root { --lp-xray-offset: clamp(28px, 5vw, 72px); } }
