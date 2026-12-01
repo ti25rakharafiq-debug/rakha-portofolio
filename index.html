@@ -6160,5 +6160,380 @@ const SKILLS_DATA = [
 })();
 /* HERO-SCROLL-END */
 </script>
+<!-- LP-PATCH:CSS:START -->
+<style id="lp-css">
+/* ===== LANYARD v2: tali nilon, ID laminating, layout kontak/X-Ray ===== */
+:root { --lp-xray-offset: 0px; }
+html body .lanyard { --cw: 128px; --ch: 182px; }
+@media (min-width: 820px)  { html body .lanyard { --cw: 168px; --ch: 239px; } }
+@media (min-width: 1200px) { html body .lanyard { --cw: 184px; --ch: 261px; } }
+@media (min-width: 960px)  { :root { --lp-xray-offset: clamp(28px, 5vw, 72px); } }
+
+/* ---- tali kain anyaman ---- */
+.lanyard .strap-edge { stroke: #06283d !important; stroke-opacity: .9 !important; stroke-width: 20 !important; }
+.lanyard .lp-rim { fill: none; stroke: #8fd3f7; stroke-width: 17.6; stroke-linecap: round; stroke-linejoin: round; }
+.lanyard .strap-base { stroke: url(#lpWeave) #0369A1 !important; stroke-width: 15 !important; }
+.lanyard .strap-stitch { display: none !important; }
+.lanyard .lp-strap-text { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 800; font-size: 4.8px; letter-spacing: .9px; fill: rgba(255,255,255,.9); stroke: rgba(2,35,56,.5); stroke-width: .45px; paint-order: stroke fill; pointer-events: none; }
+
+/* ---- pita terpelintir di atas clip ---- */
+.lanyard .lp-twist { position: absolute; left: 50%; top: -56px; width: 20px; height: 52px; translate: -50% 0; perspective: 220px; z-index: 1; pointer-events: none; }
+.lanyard .lp-tw-in { position: absolute; inset: 0; overflow: hidden; border-radius: 2px; transform: rotateY(var(--lp-tw, 0deg)); transition: transform .68s cubic-bezier(.22,1.15,.36,1);
+  background: repeating-linear-gradient(45deg, rgba(125,211,252,.55) 0 1.3px, transparent 1.3px 4px), repeating-linear-gradient(-45deg, rgba(7,53,84,.6) 0 1.3px, transparent 1.3px 4px), #0369A1;
+  box-shadow: inset 1.5px 0 0 #8fd3f7, inset -1.5px 0 0 #8fd3f7, 0 0 0 1.5px #06283d; }
+.lanyard .lp-tw-in span { position: absolute; left: 50%; top: 3px; translate: -50% 0; writing-mode: vertical-rl; font-family: ui-monospace, Menlo, monospace; font-weight: 800; font-size: 4.8px; line-height: 1; letter-spacing: .9px; color: rgba(255,255,255,.9); white-space: nowrap; }
+.lanyard .lp-twist.is-pinch { animation: lpPinch .68s cubic-bezier(.4,0,.2,1); }
+@keyframes lpPinch {
+  0%, 100% { clip-path: polygon(0 0, 100% 0, 100% 50%, 100% 100%, 0 100%, 0 50%); }
+  50%      { clip-path: polygon(0 0, 100% 0, 58% 50%, 100% 100%, 0 100%, 42% 50%); }
+}
+
+/* ---- kartu ---- */
+.lanyard .id-card { --u: calc(var(--cw) / 100); background: none; border: 0; box-shadow: none; perspective: calc(var(--cw) * 6); -webkit-tap-highlight-color: transparent; }
+.lanyard .id-card.is-flipped .id-clip { transform: none !important; }
+.lanyard .id-card .id-clip { top: calc(var(--u) * -11); width: calc(var(--u) * 13); height: calc(var(--u) * 16); z-index: 4;
+  border-radius: calc(var(--u) * 3.2) calc(var(--u) * 3.2) calc(var(--u) * 6.5) calc(var(--u) * 6.5);
+  background: linear-gradient(98deg, #6f7f91 0%, #eef4fa 20%, #a7b6c6 46%, #fff 60%, #7b8b9d 82%, #566475 100%);
+  border: 1px solid rgba(8,14,26,.6); box-shadow: 0 2px 3px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -2px 3px rgba(40,56,76,.5); }
+.lanyard .id-card .id-clip::after { top: calc(var(--u) * 2.4); width: calc(var(--u) * 6); height: calc(var(--u) * 2.6); border-radius: 99px; background: #0b1220; box-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255,255,255,.55); }
+.lanyard .id-card .id-clip::before { content: ""; position: absolute; left: 50%; bottom: calc(var(--u) * 1.6); width: calc(var(--u) * 7.5); height: calc(var(--u) * 3.2); translate: -50% 0; border-radius: 99px; border: calc(var(--u) * .8) solid #6c7c8f; border-top-color: #e4ecf4; }
+
+.lanyard .lp-flip { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .68s cubic-bezier(.22,1.15,.36,1); --gl: 50%; }
+.lanyard .lp-flip.is-back { transform: rotateY(180deg); }
+.lanyard .lp-face { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; border-radius: calc(var(--u) * 7.5); }
+.lanyard .lp-back { transform: rotateY(180deg); }
+
+/* plastik laminating */
+.lanyard .lp-sleeve { position: absolute; inset: 0; border-radius: calc(var(--u) * 7.5); overflow: hidden;
+  background: linear-gradient(135deg, rgba(255,255,255,.62), rgba(190,228,250,.26) 38%, rgba(255,255,255,.10) 62%, rgba(255,255,255,.46));
+  border: 1px solid rgba(255,255,255,.62);
+  box-shadow: inset 0 0 0 calc(var(--u) * .7) rgba(255,255,255,.16), inset 0 2px 5px rgba(255,255,255,.55), inset 0 -4px 9px rgba(2,100,160,.3), 0 22px 34px -16px rgba(5,9,18,.85); }
+.lanyard .lp-sleeve::before { content: ""; position: absolute; inset: calc(var(--u) * 1.4); border-radius: calc(var(--u) * 6.2); border: 1px dashed rgba(255,255,255,.35); pointer-events: none; }
+.lanyard .lp-slot { position: absolute; left: 50%; top: calc(var(--u) * 1.6); width: calc(var(--u) * 15); height: calc(var(--u) * 3.6); translate: -50% 0; border-radius: 99px; background: #050a14; z-index: 3;
+  box-shadow: inset 0 1px 3px #000, 0 0 0 calc(var(--u) * .9) rgba(255,255,255,.5), 0 1px 0 calc(var(--u) * .9) rgba(255,255,255,.2); }
+.lanyard .lp-paper { position: absolute; inset: calc(var(--u) * 3.4); box-sizing: border-box; border-radius: calc(var(--u) * 4.6); overflow: hidden;
+  background: radial-gradient(120% 60% at 50% 0%, rgba(56,189,248,.18), transparent 60%), linear-gradient(160deg, #2D4366, #1F3050 58%, #1A2840);
+  box-shadow: inset 0 0 0 1px rgba(163,206,241,.25), 0 1px 3px rgba(0,0,0,.5); }
+.lanyard .lp-paper::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(163,206,241,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(163,206,241,.07) 1px, transparent 1px); background-size: calc(var(--u) * 6) calc(var(--u) * 6); }
+
+/* isi depan (memakai elemen asli .id-body/.id-photo/.id-name/.id-role/.id-bar) */
+.lanyard .lp-paper .id-body { position: absolute; inset: 0; padding: calc(var(--u) * 13.5) calc(var(--u) * 5.2) calc(var(--u) * 4.6); gap: calc(var(--u) * 2.2); display: flex; flex-direction: column; overflow: visible; border-radius: inherit; background: none; }
+.lanyard .lp-paper .id-photo { aspect-ratio: 1 / .86; border-radius: calc(var(--u) * 3.2); box-shadow: 0 0 0 1px rgba(163,206,241,.35), 0 6px 12px -6px #000; }
+.lanyard .lp-paper .id-name { font-size: calc(var(--u) * 8.6); line-height: 1.1; font-weight: 800; color: #F1F5F9; letter-spacing: -.02em; }
+.lanyard .lp-paper .id-role { font-size: calc(var(--u) * 4.9); line-height: 1.25; color: #A9B8CC; }
+.lanyard .lp-paper .id-bar { display: block !important; margin-top: auto; height: calc(var(--u) * 5); opacity: .55; }
+.lanyard .lp-head { position: absolute; left: calc(var(--u) * 5.2); right: calc(var(--u) * 5.2); top: calc(var(--u) * 6.6); display: flex; justify-content: space-between; align-items: center; font-family: ui-monospace, Menlo, monospace; font-weight: 700; font-size: calc(var(--u) * 3.3); line-height: 1; letter-spacing: .08em; color: #A3CEF1; z-index: 2; }
+.lanyard .lp-head b { padding: calc(var(--u) * .9) calc(var(--u) * 2); border-radius: 99px; background: #38BDF8; color: #06283d; font-weight: 800; }
+.lanyard .lp-dim { position: absolute; left: calc(var(--u) * 2.2); top: calc(var(--u) * 13.5); height: calc(var(--u) * 71); width: 1px; background: repeating-linear-gradient(to bottom, #7DD3FC 0 1px, transparent 1px calc(var(--u) * 5)); opacity: .6; }
+.lanyard .lp-sn { position: absolute; right: calc(var(--u) * 1.3); top: calc(var(--u) * 20); writing-mode: vertical-rl; font-family: ui-monospace, Menlo, monospace; font-size: calc(var(--u) * 2.7); letter-spacing: .12em; color: #7DD3FC; opacity: .75; }
+.lanyard .lp-ie { position: absolute; left: calc(var(--u) * 2.2); top: calc(var(--u) * 16.5); width: calc(var(--u) * 14); height: calc(var(--u) * 14); z-index: 4; filter: drop-shadow(0 2px 3px rgba(0,0,0,.55)); rotate: -8deg; }
+.lanyard .lp-ie svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.lanyard .lp-gear-g { transform-origin: 50% 50%; transform-box: fill-box; animation: lpSpin 14s linear infinite; }
+@keyframes lpSpin { to { transform: rotate(360deg); } }
+.lanyard .lp-anchor { position: relative; height: 0; flex: none; z-index: 4; }
+.lanyard .lp-badge { position: absolute; right: calc(var(--u) * -1.2); top: calc(var(--u) * -7); rotate: -7deg; z-index: 4; padding: calc(var(--u) * 1.3) calc(var(--u) * 2.6); border-radius: calc(var(--u) * 2); background: #FFD6A5; color: #3a1d05; font-weight: 900; font-size: calc(var(--u) * 3.5); letter-spacing: .04em; white-space: nowrap; border: calc(var(--u) * .7) solid #fff; box-shadow: 0 3px 6px rgba(0,0,0,.45); }
+.lanyard .lp-chips { display: flex; gap: calc(var(--u) * 1.6); flex-wrap: nowrap; }
+.lanyard .lp-chips i { font-style: normal; font-family: ui-monospace, Menlo, monospace; font-size: calc(var(--u) * 3.2); line-height: 1; padding: calc(var(--u) * .9) calc(var(--u) * 2); border: 1px dashed rgba(163,206,241,.55); border-radius: calc(var(--u) * 1.4); color: #BAE6FD; white-space: nowrap; }
+
+/* sisi belakang */
+.lanyard .lp-paper-b { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 3); padding: calc(var(--u) * 13) calc(var(--u) * 7) calc(var(--u) * 5); text-align: center; }
+.lanyard .lp-b-title { font-family: ui-monospace, Menlo, monospace; font-weight: 800; font-size: calc(var(--u) * 4.2); letter-spacing: .14em; color: #BAE6FD; position: relative; }
+.lanyard .id-qr-slot { position: relative; width: calc(var(--u) * 58); aspect-ratio: 1; flex: none; border-radius: calc(var(--u) * 4); overflow: hidden; background: #F8FAFC; padding: calc(var(--u) * 2.2); box-shadow: 0 0 0 calc(var(--u) * 1.2) rgba(255,255,255,.85), 0 8px 16px -8px #000; }
+.lanyard .id-qr-slot svg, .lanyard .id-qr-slot img, .lanyard .id-qr-slot canvas { width: 100%; height: 100%; display: block; }
+.lanyard .lp-scan { animation: lpScan 2.6s ease-in-out infinite; }
+@keyframes lpScan { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(80px); } }
+.lanyard .lp-handle { position: relative; font-family: ui-monospace, Menlo, monospace; font-weight: 700; font-size: calc(var(--u) * 4); color: #E2E8F0; word-break: break-all; }
+.lanyard .lp-hint { position: relative; margin-top: auto; display: inline-flex; align-items: center; gap: calc(var(--u) * 1.4); padding: calc(var(--u) * 1.4) calc(var(--u) * 3); border: 1px dashed rgba(163,206,241,.5); border-radius: 99px; font-family: ui-monospace, Menlo, monospace; font-size: calc(var(--u) * 3.8); color: #BAE6FD; background: rgba(2,12,27,.35); }
+
+/* kilau plastik: ikut miring kartu + glint saat flip */
+.lanyard .lp-gloss { position: absolute; inset: 0; z-index: 6; pointer-events: none; border-radius: inherit; overflow: hidden;
+  background: linear-gradient(112deg, transparent calc(var(--gl, 50%) - 26%), rgba(255,255,255,.28) calc(var(--gl, 50%) - 4%), rgba(255,255,255,.5) var(--gl, 50%), rgba(255,255,255,.18) calc(var(--gl, 50%) + 9%), transparent calc(var(--gl, 50%) + 24%)),
+             linear-gradient(158deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.04) 34%, transparent 52%); }
+.lanyard .lp-gloss::after { content: ""; position: absolute; inset: -20%; opacity: 0; transform: translateX(-110%); background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.6) 50%, transparent 60%); }
+.lanyard .lp-flip.is-glint .lp-gloss::after { animation: lpGlint .75s ease-out; }
+@keyframes lpGlint { 0% { opacity: 1; transform: translateX(-110%); } 100% { opacity: 0; transform: translateX(110%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lanyard .lp-flip, .lanyard .lp-tw-in { transition-duration: .01s; }
+  .lanyard .lp-gear-g, .lanyard .lp-scan, .lanyard .lp-twist.is-pinch, .lanyard .lp-flip.is-glint .lp-gloss::after { animation: none; }
+}
+
+/* ---- kontak 4 x 2 ---- */
+.hero .quick, .hero-grid > .quick, .contact .quick { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 8px !important; max-width: none; }
+.hero-grid > .quick.lp-quick-below { grid-column: 1 / -1; margin-top: 4px; }
+.quick .qa { position: relative !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 6px !important; min-height: 68px !important; padding: 9px 3px 8px !important; text-align: center !important; }
+.quick .qa-ico { width: 32px !important; height: 32px !important; border-radius: 10px !important; flex: none !important; grid-row: auto !important; }
+.quick .qa-label { font-size: .64rem !important; line-height: 1.15 !important; max-width: 100% !important; text-align: center !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; align-self: center !important; }
+.quick .qa-val { display: none !important; }
+@media (min-width: 960px) {
+  .quick .qa { flex-direction: row !important; justify-content: flex-start !important; gap: 10px !important; min-height: 56px !important; padding: 10px 12px !important; text-align: left !important; }
+  .quick .qa-label { font-size: .8rem !important; text-align: left !important; }
+  /* X-Ray turun sedikit; dasar foto + 3 statistik rata dengan akhir About Me */
+  .hero-grid { align-items: stretch !important; }
+  .hero-media { display: flex !important; flex-direction: column; justify-content: flex-end; padding-top: var(--lp-xray-offset); }
+  .hero-media > * { flex: none; }
+}
+</style>
+<!-- LP-PATCH:CSS:END -->
+<!-- LP-PATCH:JS:START -->
+<script id="lp-js">
+(function () {
+  'use strict';
+  if (window.__lpPatch) return;
+  window.__lpPatch = true;
+
+  var NS = 'http://www.w3.org/2000/svg';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var CARD = null, FLIP = null, back = false, twist = 0, tmr = 0, sized = false;
+
+  var QR_PH = '<svg viewBox="0 0 100 100" role="img" aria-label="Placeholder QR GitHub">' +
+    '<rect width="100" height="100" rx="6" fill="#F8FAFC"/>' +
+    '<g fill="none" stroke="#0F172A" stroke-width="5">' +
+    '<rect x="8" y="8" width="26" height="26" rx="3"/><rect x="66" y="8" width="26" height="26" rx="3"/><rect x="8" y="66" width="26" height="26" rx="3"/></g>' +
+    '<g fill="#0F172A"><rect x="15" y="15" width="12" height="12"/><rect x="73" y="15" width="12" height="12"/><rect x="15" y="73" width="12" height="12"/></g>' +
+    '<g fill="none" stroke="#0F172A" stroke-opacity=".35" stroke-width="2" stroke-dasharray="3 4"><rect x="4" y="4" width="92" height="92" rx="6"/></g>' +
+    '<text x="50" y="55" text-anchor="middle" font-size="10" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="#0F172A">QR GITHUB</text>' +
+    '<rect class="lp-scan" x="12" y="10" width="76" height="3" rx="1.5" fill="#38BDF8"/></svg>';
+
+  var ORN = '<div class="lp-head"><span>UBP&nbsp;KARAWANG</span><b>TI&middot;25</b></div>' +
+    '<i class="lp-dim"></i><span class="lp-sn">SN&middot;TI25&middot;RNR&middot;01</span>' +
+    '<div class="lp-ie"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#7EE0C3" stroke="#fff" stroke-width="2"/>' +
+    '<g class="lp-gear-g" fill="none" stroke="#0B3B34" stroke-opacity=".5"><circle cx="20" cy="20" r="13" stroke-width="4" stroke-dasharray="4.08 4.08"/><circle cx="20" cy="20" r="10.5" stroke-width="1.6"/></g>' +
+    '<text x="20" y="24.2" text-anchor="middle" font-size="11" font-weight="900" fill="#06302A" font-family="ui-monospace,Menlo,monospace">IE</text></svg></div>' +
+    '';
+
+  var BADGE = '<div class="lp-anchor"><span class="lp-badge">SYSTEM ARCHITECT</span></div>';
+  var CHIPS = '<div class="lp-chips"><i>LEAN</i><i>5S</i><i>PPIC</i><i>QC</i></div>';
+
+  /* ---------- A. TALI ---------- */
+  function strapInit() {
+    var svg = $('.lanyard-strap'), base = svg && $('.strap-base', svg), edge = svg && $('.strap-edge', svg);
+    if (!svg || !base || !edge) return false;
+    if (svg.dataset.lp) return true;
+    svg.dataset.lp = '1';
+    var defs = document.createElementNS(NS, 'defs');
+    defs.innerHTML =
+      '<pattern id="lpWeave" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+      '<rect width="6" height="6" fill="#0369A1"/>' +
+      '<path d="M0 1.5H6M0 4.5H6" stroke="#38BDF8" stroke-opacity=".55" stroke-width="1.4"/>' +
+      '<path d="M1.5 0V6M4.5 0V6" stroke="#07304d" stroke-opacity=".6" stroke-width="1.4"/></pattern>';
+    svg.insertBefore(defs, svg.firstChild);
+    var rim = document.createElementNS(NS, 'path');
+    rim.setAttribute('class', 'lp-rim');
+    edge.after(rim);
+    var tp = document.createElementNS(NS, 'path');
+    tp.id = 'lpTxtPath';
+    tp.setAttribute('fill', 'none');
+    defs.appendChild(tp);
+    var txt = document.createElementNS(NS, 'text');
+    txt.setAttribute('class', 'lp-strap-text');
+    txt.setAttribute('dy', '1.7');
+    var unit = 'TEKNIK INDUSTRI  •  ';
+    txt.innerHTML = '<textPath href="#lpTxtPath" startOffset="6">' + new Array(16).join(unit) + '</textPath>';
+    base.after(txt);
+
+    var rev = null;
+    function sync() {
+      var d = base.getAttribute('d');
+      if (!d) return;
+      rim.setAttribute('d', d);
+      var len = 0;
+      try { len = base.getTotalLength(); } catch (e) {}
+      if (rev === null && len > 0) {
+        var a = base.getPointAtLength(0), b = base.getPointAtLength(len);
+        rev = a.y > b.y;
+      }
+      if (rev) {
+        var n = 26, s = '';
+        for (var i = 0; i <= n; i++) {
+          var p = base.getPointAtLength(len * (1 - i / n));
+          s += (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1);
+        }
+        tp.setAttribute('d', s);
+      } else {
+        tp.setAttribute('d', d);
+      }
+    }
+    new MutationObserver(sync).observe(base, { attributes: true, attributeFilter: ['d'] });
+    sync();
+    return true;
+  }
+
+  /* ---------- B. KARTU ---------- */
+  function setIf(el, t) {
+    if (!el) return;
+    if (!el.textContent.trim() || !(el.hasAttribute('data-path') || el.hasAttribute('data-bind'))) el.textContent = t;
+  }
+
+  function build(card) {
+    if (card.querySelector(':scope > .lp-flip')) return;
+    cardObs.disconnect();
+
+    var oldQr = document.getElementById('idQrSlot');
+    var clip = card.querySelector(':scope > .id-clip');
+    if (!clip) { clip = document.createElement('span'); clip.className = 'id-clip'; }
+    var body = card.querySelector('.id-body');
+    if (!body) {
+      body = document.createElement('div');
+      body.className = 'id-body';
+      ['.id-photo', '.id-name', '.id-role', '.id-bar'].forEach(function (s) {
+        var e = card.querySelector(s);
+        if (e) body.appendChild(e);
+      });
+    }
+    var role = body.querySelector('.id-role'), name = body.querySelector('.id-name');
+    setIf(name, 'Rakha Nur Rafiq');
+    setIf(role, 'Teknik Industri - UBP Karawang');
+    if (!body.querySelector('.id-bar')) {
+      var bar = document.createElement('div');
+      bar.className = 'id-bar';
+      body.appendChild(bar);
+    }
+    var photo = body.querySelector('.id-photo');
+    if (!body.querySelector('.lp-anchor')) {
+      if (photo) photo.insertAdjacentHTML('afterend', BADGE); else body.insertAdjacentHTML('afterbegin', BADGE);
+    }
+    var barEl = body.querySelector('.id-bar');
+    if (!body.querySelector('.lp-chips')) {
+      (barEl || body).insertAdjacentHTML(barEl ? 'beforebegin' : 'beforeend', CHIPS);
+    }
+
+    var flip = document.createElement('div');
+    flip.className = 'lp-flip' + (back ? ' is-back' : '');
+    flip.innerHTML =
+      '<div class="lp-face lp-front"><div class="lp-sleeve"><i class="lp-slot"></i><div class="lp-paper" data-f="1"></div><i class="lp-gloss"></i></div></div>' +
+      '<div class="lp-face lp-back"><div class="lp-sleeve"><i class="lp-slot"></i><div class="lp-paper lp-paper-b">' +
+      '<div class="lp-b-title">SCAN &middot; GITHUB</div>' +
+      '<div class="id-qr-slot" id="idQrSlot">' + QR_PH + '</div>' +
+      '<div class="lp-handle">@ti25rakharafiq-debug</div>' +
+      '<div class="lp-hint">↺ ketuk untuk membalik</div>' +
+      '</div><i class="lp-gloss"></i></div></div>';
+    var paper = flip.querySelector('[data-f]');
+    paper.appendChild(body);
+    paper.insertAdjacentHTML('beforeend', ORN);
+    if (oldQr && !flip.contains(oldQr)) {
+      var fresh = flip.querySelector('#idQrSlot');
+      if (fresh) fresh.replaceWith(oldQr);
+    }
+
+    var tw = document.createElement('div');
+    tw.className = 'lp-twist';
+    tw.innerHTML = '<div class="lp-tw-in"><span>TEKNIK INDUSTRI</span></div>';
+    tw.style.setProperty('--lp-tw', twist + 'deg');
+
+    Array.prototype.slice.call(card.children).forEach(function (ch) {
+      if (ch !== clip && ch !== body && ch.parentNode === card) ch.remove();
+    });
+    card.appendChild(tw);
+    card.appendChild(flip);
+    card.appendChild(clip);
+    FLIP = flip;
+
+    if (card.tabIndex < 0) card.tabIndex = 0;
+    if (!card.getAttribute('role')) card.setAttribute('role', 'button');
+    if (!card.getAttribute('aria-label')) card.setAttribute('aria-label', 'Kartu ID Rakha Nur Rafiq, ketuk untuk membalik');
+    cardObs.observe(card, { childList: true });
+
+    if (!sized) {
+      sized = true;
+      setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 80);
+    }
+  }
+
+  var cardObs = new MutationObserver(function () { if (CARD) build(CARD); });
+
+  function doFlip() {
+    var f = CARD && CARD.querySelector(':scope > .lp-flip');
+    var tw = CARD && CARD.querySelector(':scope > .lp-twist');
+    if (!f || !tw) return;
+    back = !back;
+    twist += 180;
+    f.classList.toggle('is-back', back);
+    tw.style.setProperty('--lp-tw', twist + 'deg');
+    tw.classList.remove('is-pinch'); void tw.offsetWidth; tw.classList.add('is-pinch');
+    f.classList.remove('is-glint'); void f.offsetWidth; f.classList.add('is-glint');
+    clearTimeout(tmr);
+    tmr = setTimeout(function () { tw.classList.remove('is-pinch'); f.classList.remove('is-glint'); }, 900);
+    CARD.setAttribute('aria-pressed', back ? 'true' : 'false');
+  }
+
+  function setupCard(card) {
+    CARD = card;
+    build(card);
+    if (card.dataset.lpEv) return;
+    card.dataset.lpEv = '1';
+    var down = null;
+    card.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
+    card.addEventListener('pointerup', function (e) {
+      if (!down) return;
+      var d = Math.hypot(e.clientX - down.x, e.clientY - down.y), dt = performance.now() - down.t;
+      down = null;
+      if (d < 8 && dt < 550) doFlip();
+    }, true);
+    card.addEventListener('pointercancel', function () { down = null; }, true);
+    card.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); doFlip(); }
+    });
+    if (!reduce) {
+      var last = -999, lan = card.closest('.lanyard');
+      (function loop() {
+        requestAnimationFrame(loop);
+        if (document.hidden || !FLIP || (lan && lan.classList.contains('is-away'))) return;
+        var m = getComputedStyle(card).transform, a = 0;
+        if (m && m !== 'none') { var mm = new DOMMatrixReadOnly(m); a = Math.atan2(mm.b, mm.a) * 57.2958; }
+        var gl = Math.max(-30, Math.min(130, 50 + a * 4));
+        if (Math.abs(gl - last) > 0.4) { last = gl; FLIP.style.setProperty('--gl', gl.toFixed(1) + '%'); }
+      })();
+    }
+  }
+
+  /* ---------- C. KONTAK 4x2: mobile di bawah foto X-Ray ---------- */
+  var mq = window.matchMedia('(max-width: 959px)'), home = null, qObs = false;
+  function placeQuick() {
+    var grid = $('.hero-grid'), media = $('.hero-media');
+    var quick = $('.hero .quick') || (grid && $('.quick', grid));
+    if (!grid || !media || !quick) return;
+    if (!home) { home = document.createComment('lp-quick-home'); quick.parentNode.insertBefore(home, quick); }
+    if (!home.parentNode) return;
+    if (mq.matches) {
+      var a = media;
+      while (a.parentElement && a.parentElement !== grid) a = a.parentElement;
+      if (a.parentElement === grid && a.nextElementSibling !== quick) a.after(quick);
+      quick.classList.add('lp-quick-below');
+    } else if (home.nextSibling !== quick) {
+      home.after(quick);
+      quick.classList.remove('lp-quick-below');
+    }
+    if (!qObs) {
+      qObs = true;
+      mq.addEventListener('change', placeQuick);
+      new MutationObserver(placeQuick).observe(grid, { childList: true, subtree: true });
+    }
+  }
+
+  /* ---------- API untuk isi QR sendiri ---------- */
+  window.LanyardPatch = {
+    flip: doFlip,
+    setQR: function (x) {
+      var s = document.getElementById('idQrSlot');
+      if (!s) return;
+      if (typeof x === 'string') s.innerHTML = x; else { s.textContent = ''; s.appendChild(x); }
+    }
+  };
+
+  function init() {
+    var strap = strapInit();
+    var card = $('.lanyard .id-card');
+    if (card) setupCard(card);
+    placeQuick();
+    return !!(strap && card);
+  }
+  var tries = 0;
+  (function wait() { if (init() || ++tries > 60) return; setTimeout(wait, 200); })();
+})();
+</script>
+<!-- LP-PATCH:JS:END -->
 </body>
 </html>
