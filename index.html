@@ -1219,9 +1219,7 @@ Cpk = min((USL - mean) / (3s), (mean - LSL) / (3s))</textarea>
         <p id="footText"></p>
         <p class="mono" id="footSub"></p>
       </div>
-      <button class="lock-btn" id="lockBtn" type="button" aria-label="Buka Editor Lock" title="Editor Lock">
-        <i data-lucide="lock"></i>
-      </button>
+
     </div>
   </footer>
 
@@ -2045,9 +2043,11 @@ const SKILLS_DATA = [
         $('#footText').textContent = 'Hak cipta ' + new Date().getFullYear() + ' ' + p.name + '. Dibangun dengan HTML, CSS, dan JavaScript.';
         $('#footSub').textContent = [p.major, p.campus].filter(Boolean).join(' - ');
         const b = $('#lockBtn');
-        b.innerHTML = '<i data-lucide="' + (editing ? 'lock-open' : 'lock') + '"></i>';
-        b.setAttribute('aria-label', editing ? 'Kunci kembali tanpa export' : 'Akses pemilik');
-        b.title = editing ? 'Kunci kembali' : 'Akses pemilik';
+        if (b) {
+            b.innerHTML = '<i data-lucide="' + (editing ? 'lock-open' : 'lock') + '"></i>';
+            b.setAttribute('aria-label', editing ? 'Kunci kembali tanpa export' : 'Akses pemilik');
+            b.title = editing ? 'Kunci kembali' : 'Akses pemilik';
+        }
     }
     function applyMeta() {
         const p = state.profile;
@@ -3287,10 +3287,28 @@ const SKILLS_DATA = [
             if (pinChangeForm) pinChangeForm.closest('dialog')?.remove();
         }
         else {
-            if (lockBtn) lockBtn.addEventListener('click', () => { if (editing)
-                leaveEdit(false);
-            else
-                openPin(); });
+            /* STEALTH_TRIGGER_V2: 5x Tap Footer Text + Shortcut Ctrl+Alt+R */
+            const triggerSecretEdit = () => { if (editing) leaveEdit(false); else openPin(); };
+            const footArea = $('#footer .footer-row > div') || $('#footer');
+            if (footArea) {
+                let tapCount = 0, tapTimer = 0;
+                footArea.addEventListener('click', () => {
+                    tapCount++;
+                    clearTimeout(tapTimer);
+                    if (tapCount >= 5) {
+                        tapCount = 0;
+                        triggerSecretEdit();
+                    } else {
+                        tapTimer = setTimeout(() => { tapCount = 0; }, 1500);
+                    }
+                });
+            }
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.altKey && !e.shiftKey && !e.metaKey && (e.key === 'r' || e.key === 'R' || e.code === 'KeyR')) {
+                    e.preventDefault();
+                    triggerSecretEdit();
+                }
+            });
             if (pinForm) pinForm.addEventListener('submit', submitPin);
             if (pinChangeForm) pinChangeForm.addEventListener('submit', submitPinChange);
         }
