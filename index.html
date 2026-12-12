@@ -1155,6 +1155,120 @@ dialog.lightbox { background: rgba(14, 21, 38, 0.9); -webkit-backdrop-filter: bl
   .tf-tool, .tools-folder.is-open .tf-tool { transition: none; }
 }
 /* TOOLS3D_CSS_V4_END */
+
+/* === SCROLL_MORPH_BEGIN === */
+/* Scroll-Percentage Morph Animation (0% -> 100% kontinu pada :root & tiap elemen) */
+:root {
+  --sp: 0;
+  --sp-pct: 0%;
+}
+
+[data-morph] {
+  --mp: 0.5;
+  --mc: 1;
+  --mdir: 0;
+  --m-scale: calc(0.91 + 0.09 * var(--mc));
+  --m-y: calc((0.5 - var(--mp)) * 44px);
+  --m-op: clamp(0.18, calc(0.22 + 0.78 * var(--mc)), 1);
+  opacity: var(--m-op);
+  translate: 0 var(--m-y);
+  scale: var(--m-scale);
+  will-change: transform, opacity, border-radius;
+  transition:
+    border-radius 0.22s linear,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* Morph kontur border-radius organik di setiap persentase scroll */
+.card[data-morph]:not(.add-card) {
+  border-radius:
+    calc(36px - 10px * var(--mp))
+    calc(12px + 22px * var(--mc))
+    calc(14px + 18px * var(--mp))
+    calc(32px - 22px * var(--mc));
+  box-shadow:
+    0 0 calc(34px * var(--mc)) -10px color-mix(in srgb, var(--acc, var(--verm)) calc(42% * var(--mc)), transparent),
+    0 22px 44px -26px var(--glass-shadow-c),
+    inset 0 1px 0 var(--hair);
+}
+
+.spot[data-morph],
+.cert-card[data-morph] {
+  border-radius:
+    calc(34px - 8px * var(--mp))
+    calc(14px + 18px * var(--mc))
+    calc(32px - 6px * var(--mp))
+    calc(10px + 16px * var(--mc));
+  box-shadow:
+    0 0 calc(36px * var(--mc)) -10px color-mix(in srgb, var(--acc, var(--verm)) calc(46% * var(--mc)), transparent),
+    0 24px 46px -26px var(--glass-shadow-c),
+    inset 0 1px 0 var(--hair);
+}
+
+.mx[data-morph] {
+  border-radius:
+    calc(26px - 8px * var(--mp))
+    calc(12px + 14px * var(--mc))
+    calc(24px - 6px * var(--mp))
+    calc(8px + 12px * var(--mc));
+}
+
+.key-board[data-morph] {
+  border-radius:
+    calc(34px - 6px * var(--mc))
+    calc(18px + 14px * var(--mc))
+    calc(32px - 4px * var(--mc))
+    calc(16px + 14px * var(--mc));
+}
+
+.section-head[data-morph] {
+  --m-scale: calc(0.96 + 0.04 * var(--mc));
+  --m-y: calc((0.5 - var(--mp)) * 26px);
+  --m-op: clamp(0.28, calc(0.32 + 0.68 * var(--mc)), 1);
+}
+
+/* Hero & X-Ray stage morphing mengikuti persentase scroll global (--sp) */
+.hero .xray-stage {
+  transform:
+    translate3d(0, calc(var(--sp) * -36px), 0)
+    scale(calc(1 - min(var(--sp), 0.35) * 0.22));
+  transform-origin: 50% 40%;
+}
+
+.hero .xray-aura {
+  transform: scale(calc(0.94 + min(var(--sp), 0.4) * 0.65));
+  opacity: calc(0.55 - min(var(--sp), 0.45) * 0.85);
+}
+
+.hero .bg-word,
+.catalog .bg-word,
+.skills-sec .bg-word,
+.gallery-sec .bg-word,
+.cert-sec .bg-word,
+.contact .bg-word {
+  letter-spacing: calc(-0.05em + var(--sp) * 0.03em);
+}
+
+/* Pastikan [data-reveal] tidak mengunci opacity:0 saat [data-morph] aktif */
+[data-morph][data-reveal] {
+  opacity: var(--m-op);
+  translate: 0 var(--m-y);
+  scale: var(--m-scale);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-morph],
+  [data-morph][data-reveal],
+  .hero .xray-stage,
+  .hero .xray-aura {
+    opacity: 1 !important;
+    translate: none !important;
+    scale: 1 !important;
+    transform: none !important;
+  }
+}
+/* === SCROLL_MORPH_END === */
 </style>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -5695,18 +5809,95 @@ const SKILLS_DATA = [
                 Lanyard.resize();
                 Page.refresh();
                 Page.schedule();
+    ScrollMorph.schedule();
             }, 120);
         });
         try {
-            window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => { FX.reduce = e.matches; Ocean.refresh(); Page.schedule(); });
+            window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => { FX.reduce = e.matches; Ocean.refresh(); Page.schedule();
+    ScrollMorph.schedule(); });
         }
         catch (e) { }
         if ('MutationObserver' in window) {
             const shell = $('#app-shell');
-            new MutationObserver(() => { Reveal.scan(); scanImages(); }).observe(shell, { childList: true, subtree: true });
+            new MutationObserver(() => { Reveal.scan();
+    ScrollMorph.scan(); scanImages(); }).observe(shell, { childList: true, subtree: true });
         }
     }
-    function initFX() {
+    /* === SCROLL_MORPH_JS_BEGIN === */
+  const ScrollMorph = (function () {
+    const MORPH_SEL = ".section-head, .card:not(.add-card), .spot, .cert-card, .mx, .key-board, .panel.demo-pane, .stat, .qa";
+    let items = [];
+    let raf = 0;
+    let curP = 0;
+    let targetP = 0;
+
+    function scan() {
+      items = Array.from(document.querySelectorAll(MORPH_SEL));
+      for (let i = 0; i < items.length; i++) {
+        if (!items[i].hasAttribute("data-morph")) {
+          items[i].setAttribute("data-morph", "");
+        }
+      }
+      schedule();
+    }
+
+    function update() {
+      raf = 0;
+      const doc = document.documentElement;
+      const y = window.scrollY || window.pageYOffset || doc.scrollTop || 0;
+      const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+      targetP = clamp(y / max, 0, 1);
+
+      if (FX.reduce) {
+        curP = targetP;
+      } else {
+        curP += (targetP - curP) * 0.28;
+        if (Math.abs(targetP - curP) < 0.0002) curP = targetP;
+      }
+
+      doc.style.setProperty("--sp", curP.toFixed(4));
+      doc.style.setProperty("--sp-pct", (curP * 100).toFixed(2) + "%");
+
+      const vh = Math.max(1, window.innerHeight);
+      for (let i = 0; i < items.length; i++) {
+        const el = items[i];
+        if (!el.isConnected) continue;
+        const r = el.getBoundingClientRect();
+        if (r.bottom < -vh * 0.45 || r.top > vh * 1.45) continue;
+
+        const center = r.top + r.height * 0.5;
+        const span = vh + Math.min(r.height, vh * 0.75);
+        const mp = clamp(1 - (center + Math.min(r.height, vh * 0.75) * 0.5) / span, 0, 1);
+        const mc = FX.reduce ? 1 : Math.sin(mp * Math.PI);
+        const mdir = mp < 0.5 ? 1 : -1;
+
+        el.style.setProperty("--mp", mp.toFixed(4));
+        el.style.setProperty("--mc", mc.toFixed(4));
+        el.style.setProperty("--mdir", String(mdir));
+      }
+
+      if (!FX.reduce && Math.abs(targetP - curP) >= 0.0002) {
+        schedule();
+      }
+    }
+
+    function schedule() {
+      if (!raf) raf = requestAnimationFrame(update);
+    }
+
+    return {
+      init() {
+        scan();
+        window.addEventListener("scroll", schedule, { passive: true });
+        window.addEventListener("resize", schedule, { passive: true });
+      },
+      scan,
+      schedule
+    };
+  })();
+  /* === SCROLL_MORPH_JS_END === */
+  function initFX() {
+    ScrollMorph.init();
         Reveal.init();
         Ocean.init();
         Glow.init();
@@ -5715,8 +5906,10 @@ const SKILLS_DATA = [
         Page.init();
         bindFX();
         Reveal.scan();
+    ScrollMorph.scan();
         scanImages();
         Page.schedule();
+    ScrollMorph.schedule();
         window.addEventListener('load', () => { Page.refresh(); scanImages(); });
     }
     function init() {
